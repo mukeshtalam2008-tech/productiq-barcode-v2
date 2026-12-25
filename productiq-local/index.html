@@ -7,7 +7,7 @@
   <meta name="description" content="Scan product barcodes and review information from your local catalog." />
   <title>ProductIQ — product scanner</title>
   <link rel="stylesheet" href="styles.css" />
-  <script src="app.js?v=20261225-search-ingredients" defer></script>
+  <script src="app.js?v=20261225-price" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -104,6 +104,11 @@
               <p class="eyebrow eyebrow-small" id="productCategory">PRODUCT CATEGORY</p>
               <h2 id="productName">Product name</h2>
               <p class="product-meta" id="productMeta">Brand · Barcode</p>
+              <div class="price-card" id="priceCard" aria-live="polite">
+                <span class="price-label">LATEST REPORTED PRICE</span>
+                <strong id="productPrice">Checking price reports...</strong>
+                <small id="productPriceMeta">Prices may vary by store and date.</small>
+              </div>
               <div class="safety-note" id="safetyNote"><span class="safety-icon" aria-hidden="true">!</span><span><strong>Check the package label</strong><small>Use printed packaging for allergy and expiry decisions.</small></span></div>
 
               <div class="product-tabs" role="tablist" aria-label="Product information">
@@ -120,7 +125,6 @@
               </div>
               <div class="tab-panel" id="panelNutrition" role="tabpanel" aria-labelledby="tabNutrition" hidden>
                 <h3 id="nutritionHeading">Nutrition (as reported)</h3><div class="nutrition-grid" id="nutritionGrid"></div>
-                <div class="expiry-card"><span class="expiry-icon" aria-hidden="true">◷</span><span><small>EXPIRY</small><strong id="expiryText">Check the printed date</strong></span></div>
               </div>
             </div>
           </section>
@@ -132,6 +136,7 @@
             <form id="recordForm">
               <label for="recordName">Product name</label><input id="recordName" required maxlength="100" placeholder="e.g. Oat biscuits" />
               <label for="recordBrand">Brand</label><input id="recordBrand" maxlength="100" placeholder="Brand name" />
+              <label for="recordPrice">Price (optional)</label><input id="recordPrice" inputmode="decimal" maxlength="40" placeholder="e.g. INR 120 or $3.49" />
               <label for="recordIngredients">Ingredients</label><textarea id="recordIngredients" rows="3" placeholder="Separate ingredients with commas"></textarea>
               <label for="recordAllergens">Allergens</label><input id="recordAllergens" placeholder="Separate allergens with commas" />
               <button class="button button-primary record-save" type="submit">Save to this device</button>
@@ -147,7 +152,7 @@
       </section>
     </main>
 
-    <footer class="footer"><span>ProductIQ <span aria-hidden="true">·</span> local by design</span><span><a href="https://huggingface.co/datasets/PackSense/packsense-india">PackSense India / Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Verify details on packaging.</span></footer>
+    <footer class="footer"><span>ProductIQ <span aria-hidden="true">·</span> local by design</span><span><a href="https://huggingface.co/datasets/PackSense/packsense-india">PackSense India / Open Food Facts</a> · <a href="https://prices.openfoodfacts.org/">Open Prices</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Verify details on packaging.</span></footer>
   </div>
 
   <dialog class="history-dialog" id="historyDialog" aria-labelledby="historyDialogTitle">

@@ -4,6 +4,7 @@ const storageKeys = {
   catalog: 'productiq.local.catalog.v1',
   history: 'productiq.local.history.v1',
   ingredients: 'productiq.local.ingredients.v1',
+  prices: 'productiq.local.prices.v1',
 };
 
 let products = {};
@@ -16,6 +17,8 @@ let cameraActive = false;
 let selectedCode = null;
 let catalogReady = false;
 let ingredientCache = readJson(storageKeys.ingredients, {});
+let priceCache = readJson(storageKeys.prices, {});
+const priceCacheAge = 6 * 60 * 60 * 1000;
 
 function readJson(key, fallback) {
   try {
@@ -163,6 +166,71 @@ async function loadIngredients(code) {
   }
 }
 
+function savePriceCache() {
+  try { localStorage.setItem(storageKeys.prices, JSON.stringify(priceCache)); } catch { /* Price reports still work until this page closes. */ }
+}
+
+function formatPrice(price, currency) {
+  const amount = Number(price);
+  if (!Number.isFinite(amount)) return 'Price not listed';
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
+  } catch {
+    return `${currency || ''} ${amount.toFixed(2)}`.trim();
+  }
+}
+
+function displayPrices(code, reports, fallbackPrice = '') {
+  const value = $('#productPrice');
+  const meta = $('#productPriceMeta');
+  const validReports = Array.isArray(reports) ? reports.filter((item) => item.price !== null && item.price !== undefined && Number.isFinite(Number(item.price))) : [];
+  if (validReports.length) {
+    const report = validReports[0];
+    const location = [report.location?.osm_name || report.location?.osm_display_name, report.location?.osm_address_city, report.location?.osm_address_country].filter(Boolean).join(', ');
+    value.textContent = `${formatPrice(report.price, report.currency)}${report.price_is_discounted ? ' (sale)' : ''}`;
+    meta.textContent = [location, report.date ? `reported ${report.date}` : '', 'Open Prices'].filter(Boolean).join(' · ');
+    return;
+  }
+  if (fallbackPrice && String(fallbackPrice).trim()) {
+    value.textContent = String(fallbackPrice).trim();
+    meta.textContent = 'Price saved in this product record';
+    return;
+  }
+  value.textContent = 'No price reported';
+  meta.textContent = 'Open Prices has no report for this barcode yet.';
+}
+
+async function loadPrices(code, fallbackPrice = '') {
+  const cached = priceCache[code];
+  if (cached && Date.now() - cached.savedAt < priceCacheAge) {
+    displayPrices(code, cached.items, fallbackPrice);
+    return;
+  }
+  $('#productPrice').textContent = 'Checking price reports...';
+  $('#productPriceMeta').textContent = 'Looking for a recent store-reported price.';
+  try {
+    const url = new URL('https://prices.openfoodfacts.org/api/v1/prices');
+    url.searchParams.set('product_code', code);
+    url.searchParams.set('size', '10');
+    url.searchParams.set('order_by', '-date');
+    url.searchParams.set('duplicate_of__isnull', 'true');
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Price source unavailable');
+    const data = await response.json();
+    const reports = (Array.isArray(data?.items) ? data.items : Array.isArray(data?.results) ? data.results : [])
+      .filter((item) => item?.type === 'PRODUCT' && item?.product_code === code && item.price !== null && item.price !== undefined && Number.isFinite(Number(item.price)))
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    priceCache[code] = { items: reports.slice(0, 10), savedAt: Date.now() };
+    savePriceCache();
+    if (selectedCode === code) displayPrices(code, reports, fallbackPrice);
+  } catch {
+    if (selectedCode === code) {
+      $('#productPrice').textContent = fallbackPrice ? String(fallbackPrice) : 'Price data unavailable';
+      $('#productPriceMeta').textContent = fallbackPrice ? 'Price saved in this product record' : 'Could not reach Open Prices. Try again later.';
+    }
+  }
+}
+
 function findProducts(query) {
   const term = query.trim().toLocaleLowerCase();
   const results = $('#productSearchResults');
@@ -244,6 +312,7 @@ function renderProduct(code, product) {
   $('#safetyNote').querySelector('small').textContent = unknown
     ? 'This barcode is not in the local catalog. Add a record from the package.'
     : 'Use printed packaging for final ingredient and allergen information.';
+  loadPrices(code, displayed.price || '');
 
   appendList($('#allergenList'), displayed.allergens, 'No allergen entry is available.');
   const notes = [
@@ -268,7 +337,6 @@ function renderProduct(code, product) {
   }
   renderNutrition(displayed.nutrition);
   $('#nutritionHeading').textContent = `Nutrition (${displayed.nutritionBasis || 'as reported'})`;
-  $('#expiryText').textContent = displayed.expiry || 'Check the printed date';
 
   if (unknown) {
     $('#unknownBarcode').textContent = code;
@@ -445,6 +513,7 @@ function normalizeImportedCatalog(value) {
       brand: String(record.brand || 'Brand not listed').trim(),
       category: String(record.category || 'Category not listed').trim(),
       quantity: String(record.quantity || ''),
+      price: String(record.price || ''),
       expiry: String(record.expiry || 'Check the printed package date'),
       allergens: Array.isArray(record.allergens) ? record.allergens.map(String) : [],
       suitability: Array.isArray(record.suitability) ? record.suitability.map(String) : [],
@@ -546,6 +615,7 @@ $('#recordForm').addEventListener('submit', (event) => {
     brand: $('#recordBrand').value.trim() || 'Local record',
     category: 'Locally added record',
     quantity: '',
+    price: $('#recordPrice').value.trim(),
     expiry: 'Check the printed package date',
     allergens: splitList($('#recordAllergens').value).map((item) => `Contains ${item}`),
     notes: ['Review the package for suitability and product claims.'],
