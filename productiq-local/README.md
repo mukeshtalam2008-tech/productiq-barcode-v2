@@ -12,4 +12,4 @@ The app stores custom catalog records and recent scans in the current browser's 
 
 ## Refresh reported prices
 
-Run `powershell -ExecutionPolicy Bypass -File .\sync-open-prices.ps1` to update the bundled catalog with the latest matching records from Open Prices. The public dataset has no report for most products; the script only stores real barcode matches, including their reported currency, date, and location when available.
+Run `powershell -ExecutionPolicy Bypass -File .\sync-open-prices.ps1` to update the bundled catalog with the latest matching records from Open Prices. The public dataset has no report for most products. The script stores matching reports with their currency, date, and location when available; missing records receive a clearly marked, approximate INR estimate based on product type and package size. Estimates are not store quotes.

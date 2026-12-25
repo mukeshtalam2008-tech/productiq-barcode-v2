@@ -20,8 +20,8 @@ try {
   $knownCodes = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
   foreach ($property in $catalog.PSObject.Properties) {
     [void]$knownCodes.Add($property.Name)
-    if ($property.Value.priceSource -eq 'Open Prices') {
-      foreach ($field in @('price', 'priceCurrency', 'priceDate', 'priceLocation', 'priceSource')) { [void]$property.Value.PSObject.Properties.Remove($field) }
+    if ($property.Value.priceSource -in @('Open Prices', 'ProductIQ estimate')) {
+      foreach ($field in @('price', 'priceCurrency', 'priceDate', 'priceLocation', 'priceSource', 'priceIsEstimate', 'priceNote')) { [void]$property.Value.PSObject.Properties.Remove($field) }
     }
   }
 
@@ -64,9 +64,60 @@ try {
     $product | Add-Member -NotePropertyName priceSource -NotePropertyValue 'Open Prices' -Force
   }
 
+  $estimatedCount = 0
+  foreach ($property in $catalog.PSObject.Properties) {
+    $product = $property.Value
+    if (-not [string]::IsNullOrWhiteSpace([string]$product.price)) { continue }
+
+    $description = ('{0} {1} {2}' -f $product.category, $product.name, $product.brand).ToLowerInvariant()
+    $rate = 22.0
+    $isLiquid = $false
+    switch -Regex ($description) {
+      'water' { $rate = 3.0; $isLiquid = $true; break }
+      '(oil|ghee)' { $rate = 18.0; $isLiquid = $true; break }
+      '(milk|dairy|curd|yogurt|yoghurt|butter|lassi)' { $rate = 7.0; $isLiquid = $true; break }
+      '(cola|soda|soft drink|carbonated|sparkling drink)' { $rate = 5.0; $isLiquid = $true; break }
+      '(juice|nectar|beverage|energy drink|tea|coffee)' { $rate = 11.0; $isLiquid = $true; break }
+      '(spice|masala|turmeric|cumin|pepper|chilli)' { $rate = 60.0; break }
+      '(chocolate|candy|toffee|sweet|dessert)' { $rate = 55.0; break }
+      '(biscuit|cookie|cracker)' { $rate = 18.0; break }
+      '(rice|atta|wheat|flour|dal|lentil|pulse|grain|oat|pasta)' { $rate = 10.0; break }
+      '(shampoo|soap|toothpaste|deodorant|skincare|personal care)' { $rate = 35.0; break }
+      '(detergent|cleaner|washing liquid)' { $rate = 16.0; $isLiquid = $true; break }
+      '(chips|namkeen|fryum|snack|crisp)' { $rate = 24.0; break }
+      '(cereal|muesli|corn flakes)' { $rate = 25.0; break }
+    }
+
+    $sizeText = '{0} {1}' -f $product.quantity, $product.name
+    $multiPack = [regex]::Match($sizeText, '(?i)(\d+)\s*[xX\u00D7]\s*(\d+(?:[.,]\d+)?)\s*(kg|kgs?|g|gm|gms|ml|millilit(?:er|re)s?|l|ltr|lit(?:er|re)s?)\b')
+    $singlePack = [regex]::Match($sizeText, '(?i)(\d+(?:[.,]\d+)?)\s*(kg|kgs?|g|gm|gms|ml|millilit(?:er|re)s?|l|ltr|lit(?:er|re)s?)\b')
+    $size = 100.0
+    $hasSize = $false
+    $unit = ''
+    if ($multiPack.Success) {
+      $size = [double]::Parse($multiPack.Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture) * [double]::Parse($multiPack.Groups[2].Value.Replace(',', '.'), [Globalization.CultureInfo]::InvariantCulture)
+      $unit = $multiPack.Groups[3].Value.ToLowerInvariant()
+      $hasSize = $true
+    } elseif ($singlePack.Success) {
+      $size = [double]::Parse($singlePack.Groups[1].Value.Replace(',', '.'), [Globalization.CultureInfo]::InvariantCulture)
+      $unit = $singlePack.Groups[2].Value.ToLowerInvariant()
+      $hasSize = $true
+    }
+    if ($unit -match '^(kg|kgs|kilo|kilogram|kilograms|l|ltr|liter|liters|litre|litres)$') { $size *= 1000 }
+    $rawEstimate = $rate * $size / 100
+    $roundedEstimate = [Math]::Max(5, [Math]::Round($rawEstimate / 5, 0, [MidpointRounding]::AwayFromZero) * 5)
+    $product | Add-Member -NotePropertyName price -NotePropertyValue ([string]([int]$roundedEstimate)) -Force
+    $product | Add-Member -NotePropertyName priceCurrency -NotePropertyValue 'INR' -Force
+    $product | Add-Member -NotePropertyName priceIsEstimate -NotePropertyValue $true -Force
+    $product | Add-Member -NotePropertyName priceSource -NotePropertyValue 'ProductIQ estimate' -Force
+    $note = if ($hasSize) { 'Indicative India estimate from product type and listed pack size; not a store quote.' } else { 'Indicative India estimate from product type; pack size unavailable, so a 100 g/ml pack was assumed. Not a store quote.' }
+    $product | Add-Member -NotePropertyName priceNote -NotePropertyValue $note -Force
+    $estimatedCount++
+  }
+
   $json = $catalog | ConvertTo-Json -Depth 40 -Compress
   [IO.File]::WriteAllText($CatalogPath, $json, [Text.UTF8Encoding]::new($false))
-  Write-Output ('Matched ' + $latest.Count.ToString('N0') + ' catalog products with public price reports. ' + ($knownCodes.Count - $latest.Count).ToString('N0') + ' have no matching report.')
+  Write-Output ('Matched ' + $latest.Count.ToString('N0') + ' products with public reports and estimated ' + $estimatedCount.ToString('N0') + ' products without one.')
 } finally {
   Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
 }

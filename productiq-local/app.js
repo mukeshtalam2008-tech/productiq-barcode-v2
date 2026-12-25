@@ -180,12 +180,14 @@ function formatPrice(price, currency) {
   }
 }
 
-function displayPrices(code, reports, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '') {
+function displayPrices(code, reports, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '', fallbackIsEstimate = false) {
   const value = $('#productPrice');
   const meta = $('#productPriceMeta');
   const searchLink = $('#priceSearchLink');
+  const label = $('#priceLabel');
   const validReports = Array.isArray(reports) ? reports.filter((item) => item.price !== null && item.price !== undefined && Number.isFinite(Number(item.price))) : [];
   if (validReports.length) {
+    label.textContent = 'REPORTED PRICE';
     searchLink.hidden = true;
     const report = validReports[0];
     const location = [report.location?.osm_name || report.location?.osm_display_name, report.location?.osm_address_city, report.location?.osm_address_country].filter(Boolean).join(', ');
@@ -194,22 +196,25 @@ function displayPrices(code, reports, fallbackPrice = '', fallbackMeta = '', fal
     return;
   }
   if (fallbackPrice && String(fallbackPrice).trim()) {
-    searchLink.hidden = true;
+    label.textContent = fallbackIsEstimate ? 'ESTIMATED PRICE' : (fallbackMeta ? 'REPORTED PRICE' : 'SAVED PRICE');
+    searchLink.hidden = !fallbackIsEstimate;
     const amount = Number(fallbackPrice);
-    value.textContent = fallbackCurrency && Number.isFinite(amount) ? formatPrice(amount, fallbackCurrency) : String(fallbackPrice).trim();
+    const formatted = fallbackCurrency && Number.isFinite(amount) ? formatPrice(amount, fallbackCurrency) : String(fallbackPrice).trim();
+    value.textContent = fallbackIsEstimate ? `≈ ${formatted}` : formatted;
     meta.textContent = fallbackMeta || 'Price saved in this product record';
     return;
   }
+  label.textContent = 'PRICE NOT FOUND';
   value.textContent = 'No price reported';
   meta.textContent = 'Open Prices has no report for this barcode yet.';
   searchLink.hidden = false;
 }
 
-async function loadPrices(code, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '') {
+async function loadPrices(code, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '', fallbackIsEstimate = false) {
   $('#priceSearchLink').hidden = true;
   const cached = priceCache[code];
   if (cached && Date.now() - cached.savedAt < priceCacheAge) {
-    displayPrices(code, cached.items, fallbackPrice, fallbackMeta, fallbackCurrency);
+    displayPrices(code, cached.items, fallbackPrice, fallbackMeta, fallbackCurrency, fallbackIsEstimate);
     return;
   }
   $('#productPrice').textContent = 'Checking price reports...';
@@ -228,13 +233,15 @@ async function loadPrices(code, fallbackPrice = '', fallbackMeta = '', fallbackC
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     priceCache[code] = { items: reports.slice(0, 10), savedAt: Date.now() };
     savePriceCache();
-    if (selectedCode === code) displayPrices(code, reports, fallbackPrice, fallbackMeta, fallbackCurrency);
+    if (selectedCode === code) displayPrices(code, reports, fallbackPrice, fallbackMeta, fallbackCurrency, fallbackIsEstimate);
   } catch {
     if (selectedCode === code) {
       const amount = Number(fallbackPrice);
       $('#productPrice').textContent = fallbackPrice ? (fallbackCurrency && Number.isFinite(amount) ? formatPrice(amount, fallbackCurrency) : String(fallbackPrice)) : 'Price data unavailable';
       $('#productPriceMeta').textContent = fallbackPrice ? (fallbackMeta || 'Price saved in this product record') : 'Could not reach Open Prices. Try again later.';
-      $('#priceSearchLink').hidden = Boolean(fallbackPrice);
+      $('#priceLabel').textContent = fallbackPrice ? (fallbackIsEstimate ? 'ESTIMATED PRICE' : (fallbackMeta ? 'REPORTED PRICE' : 'SAVED PRICE')) : 'PRICE UNAVAILABLE';
+      if (fallbackPrice && fallbackIsEstimate && fallbackCurrency && Number.isFinite(amount)) $('#productPrice').textContent = `≈ ${formatPrice(amount, fallbackCurrency)}`;
+      $('#priceSearchLink').hidden = !(fallbackPrice && fallbackIsEstimate);
     }
   }
 }
@@ -314,10 +321,12 @@ function renderProduct(code, product) {
   $('#productName').textContent = displayed.name || 'Unnamed product';
   const details = [displayed.brand, displayed.quantity, code].filter(Boolean);
   $('#productMeta').textContent = details.join(' · ');
-  const savedPriceMeta = [displayed.priceLocation, displayed.priceDate ? `reported ${displayed.priceDate}` : '', displayed.priceSource].filter(Boolean).join(' · ');
+  const savedPriceMeta = displayed.priceIsEstimate
+    ? (displayed.priceNote || 'Indicative estimate for India; not checked with a store.')
+    : [displayed.priceLocation, displayed.priceDate ? `reported ${displayed.priceDate}` : '', displayed.priceSource].filter(Boolean).join(' · ');
   const priceSearchTerms = [displayed.name, displayed.brand, displayed.quantity, code, 'price'].filter(Boolean).join(' ');
   $('#priceSearchLink').href = `https://www.google.com/search?q=${encodeURIComponent(priceSearchTerms)}`;
-  loadPrices(code, displayed.price || '', savedPriceMeta, displayed.priceCurrency || '');
+  loadPrices(code, displayed.price || '', savedPriceMeta, displayed.priceCurrency || '', Boolean(displayed.priceIsEstimate));
 
   appendList($('#allergenList'), displayed.allergens, 'No allergen entry is available.');
   const notes = [
@@ -520,9 +529,11 @@ function normalizeImportedCatalog(value) {
       quantity: String(record.quantity || ''),
       price: String(record.price || ''),
       priceCurrency: String(record.priceCurrency || ''),
+      priceIsEstimate: Boolean(record.priceIsEstimate),
       priceDate: String(record.priceDate || ''),
       priceLocation: String(record.priceLocation || ''),
       priceSource: String(record.priceSource || ''),
+      priceNote: String(record.priceNote || ''),
       allergens: Array.isArray(record.allergens) ? record.allergens.map(String) : [],
       suitability: Array.isArray(record.suitability) ? record.suitability.map(String) : [],
       benefits: Array.isArray(record.benefits) ? record.benefits.map(String) : [],
