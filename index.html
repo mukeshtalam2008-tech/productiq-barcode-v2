@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f1e8" />
+  <title>ProductIQ Barcode Scanner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">IQ</span><strong>ProductIQ</strong></div>
+      <button class="icon-button" id="historyButton" type="button" aria-label="Recent scans">↺</button>
+    </header>
+
+    <section id="scannerScreen" class="screen active">
+      <div class="heading">
+        <p>PRODUCT BARCODE SCANNER</p>
+        <h1>Scan. Understand. Choose.</h1>
+      </div>
+
+      <div class="camera-shell">
+        <video id="camera" autoplay muted playsinline></video>
+        <div class="camera-fallback" id="cameraFallback">
+          <div class="barcode-art"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="scan-guide" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="camera-status" id="cameraStatus">Camera ready</div>
+      </div>
+
+      <button class="primary-button" id="scanButton" type="button">Start barcode scan</button>
+      <button class="text-button" id="uploadButton" type="button">Upload a barcode photo</button>
+      <input id="fileInput" type="file" accept="image/*" hidden />
+
+      <div class="demo-row">
+        <span>Try a demo code</span>
+        <button type="button" data-code="8901058897825">Cereal 8901058897825</button>
+        <button type="button" data-code="8901491101726">Cookies 8901491101726</button>
+      </div>
+    </section>
+
+    <section id="loadingScreen" class="screen">
+      <div class="loading-card">
+        <div class="loader"><div></div></div>
+        <p>BARCODE DETECTED</p>
+        <h2 id="loadingCode"></h2>
+        <p>Matching local product record...</p>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <header class="result-topbar">
+        <button class="icon-button" id="backButton" type="button" aria-label="Back">←</button>
+        <strong>Product details</strong>
+        <button class="icon-button" id="closeButton" type="button" aria-label="Stop camera">×</button>
+      </header>
+
+      <article class="product-head">
+        <div class="product-number" id="productNumber">01</div>
+        <div><p id="productCategory">PACKAGED FOOD</p><h1 id="productName">Product name</h1><p id="productMeta">Barcode</p></div>
+      </article>
+
+      <div class="safety-strip" id="safetyStrip"><strong id="safetyTitle">Check locally</strong><span id="safetyText">Verify the package label</span></div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="overview" type="button">Overview</button>
+        <button class="tab" data-tab="ingredients" type="button">Ingredients</button>
+        <button class="tab" data-tab="nutrition" type="button">Nutrition</button>
+      </nav>
+
+      <div class="tab-panel active" id="overview">
+        <section class="section">
+          <h2>Who should avoid it</h2>
+          <div id="allergenList" class="item-list"></div>
+        </section>
+        <section class="section"><h2>Suitability</h2><div id="suitabilityList" class="item-list"></div></section>
+        <section class="section"><h2>Benefits and risks</h2><div id="benefitRiskList" class="item-list"></div></section>
+      </div>
+
+      <div class="tab-panel" id="ingredients">
+        <section class="section"><h2>Ingredients</h2><ol id="ingredientList" class="ingredient-list"></ol></section>
+      </div>
+
+      <div class="tab-panel" id="nutrition">
+        <section class="section"><h2>Per 100 g</h2><div id="nutritionGrid" class="nutrition-grid"></div></section>
+        <section class="section"><h2>Expiry status</h2><div id="expiryStatus" class="expiry-status"></div></section>
+      </div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
