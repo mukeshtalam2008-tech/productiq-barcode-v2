@@ -33,6 +33,14 @@
       <button class="text-button" id="uploadButton" type="button">Upload a barcode photo</button>
       <input id="fileInput" type="file" accept="image/*" hidden />
 
+      <form class="manual-entry" id="manualForm">
+        <label for="manualCode">Barcode number</label>
+        <div>
+          <input id="manualCode" inputmode="numeric" pattern="[0-9]{8,14}" minlength="8" maxlength="14" placeholder="Enter 8 to 14 digits" />
+          <button type="submit">Check</button>
+        </div>
+      </form>
+
       <div class="demo-row">
         <span>Try a demo code</span>
         <button type="button" data-code="8901058897825">Cereal 8901058897825</button>
@@ -62,6 +70,14 @@
       </article>
 
       <div class="safety-strip" id="safetyStrip"><strong id="safetyTitle">Check locally</strong><span id="safetyText">Verify the package label</span></div>
+      <form class="record-form" id="recordForm" hidden>
+        <h2>Add this barcode to local catalog</h2>
+        <input id="recordName" placeholder="Product name" required />
+        <input id="recordBrand" placeholder="Brand" />
+        <textarea id="recordIngredients" placeholder="Ingredients, separated by commas" rows="3"></textarea>
+        <textarea id="recordAllergens" placeholder="Allergens, separated by commas" rows="2"></textarea>
+        <button type="submit">Save local product record</button>
+      </form>
 
       <nav class="tabs">
         <button class="tab active" data-tab="overview" type="button">Overview</button>
