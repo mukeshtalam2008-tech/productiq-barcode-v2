@@ -1,0 +1,21 @@
+[
+  {
+    "barcode": "0000000000000",
+    "name": "Verified product name",
+    "brand": "Verified brand",
+    "category": "Food category",
+    "quantity": "Net quantity from package",
+    "expiry": "Use the printed best-before date",
+    "suitability": ["Verified suitability statement"],
+    "allergens": ["Contains or may contain allergens shown on the package"],
+    "benefits": ["Verified benefit"],
+    "risks": ["Verified risk"],
+    "ingredients": ["Ingredient 1", "Ingredient 2"],
+    "nutrition": {
+      "Calories": "Value and unit",
+      "Sugar": "Value and unit",
+      "Protein": "Value and unit",
+      "Fiber": "Value and unit"
+    }
+  }
+]
