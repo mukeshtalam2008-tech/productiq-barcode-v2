@@ -32,7 +32,7 @@ function readStoredCatalog() {
 async function loadBundledCatalog() {
   const status = $('#catalogLoadStatus');
   try {
-    const response = await fetch('./catalog.json?v=20261225-22081', { cache: 'no-cache' });
+    const response = await fetch('./catalog.json?v=20261225-22081b', { cache: 'no-cache' });
     if (!response.ok) throw new Error('Catalog request failed');
     products = normalizeImportedCatalog(await response.json());
     catalogReady = true;
@@ -172,7 +172,6 @@ function renderProduct(code, product) {
     ...(displayed.notes || []),
   ];
   if (displayed.source) notes.push(`Data source: ${displayed.source}.`);
-  if (displayed.sourceStatus) notes.push(`Source record status: ${displayed.sourceStatus.replaceAll('_', ' ')}.`);
   if (displayed.sourceStatus) notes.push(`Source record status: ${displayed.sourceStatus.replaceAll('_', ' ')}.`);
   if (displayed.labels?.length) notes.push(...displayed.labels.map((item) => `Source label: ${item}`));
   if (displayed.dataWarnings) notes.push(`Source quality checks reported ${displayed.dataWarnings} warning(s).`);
