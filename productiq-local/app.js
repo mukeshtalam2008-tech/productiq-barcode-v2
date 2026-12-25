@@ -5,30 +5,7 @@ const storageKeys = {
   history: 'productiq.local.history.v1',
 };
 
-const products = {
-  '8901058897825': {
-    name: "Corn Flakes",
-    brand: "Kellogg's",
-    category: 'Breakfast cereal',
-    quantity: '475 g',
-    expiry: 'Check the printed best-before date',
-    allergens: ['Contains wheat / gluten', 'May contain milk'],
-    notes: ['Fortified with vitamins', 'Not suitable for gluten sensitivity'],
-    ingredients: ['Milled corn', 'Sugar', 'Malt extract', 'Salt', 'Vitamins and minerals'],
-    nutrition: { Calories: '357 kcal', Sugar: '8 g', Protein: '7 g', Fiber: '3 g' },
-  },
-  '8901491101726': {
-    name: 'Parle-G Original Glucose Biscuits',
-    brand: 'Parle',
-    category: 'Packaged biscuit',
-    quantity: '800 g',
-    expiry: 'Check the printed best-before date',
-    allergens: ['Contains wheat / gluten', 'May contain milk and soy'],
-    notes: ['Suitable for vegetarians', 'Contains added sugar'],
-    ingredients: ['Wheat flour', 'Sugar', 'Palm oil', 'Invert syrup', 'Leavening agents', 'Salt', 'Milk solids'],
-    nutrition: { Calories: '450 kcal', Sugar: '24 g', Protein: '7 g', Fiber: '2 g' },
-  },
-};
+const products = window.PRODUCTIQ_PRODUCTS || {};
 
 let localCatalog = readStoredCatalog();
 let cameraStream = null;
@@ -174,7 +151,13 @@ function renderProduct(code, product) {
     : 'Use printed packaging for final ingredient and allergen information.';
 
   appendList($('#allergenList'), displayed.allergens, 'No allergen entry is available.');
-  appendList($('#notesList'), displayed.notes, 'No product notes saved.');
+  const notes = [
+    ...(displayed.suitability || []).map((item) => `Suitability: ${item}`),
+    ...(displayed.benefits || []).map((item) => `Benefit: ${item}`),
+    ...(displayed.risks || []).map((item) => `Risk: ${item}`),
+    ...(displayed.notes || []),
+  ];
+  appendList($('#notesList'), notes, 'No product notes saved.');
   renderIngredients(displayed.ingredients);
   renderNutrition(displayed.nutrition);
   $('#expiryText').textContent = displayed.expiry || 'Check the printed date';
@@ -351,6 +334,9 @@ function normalizeImportedCatalog(value) {
       quantity: String(record.quantity || ''),
       expiry: String(record.expiry || 'Check the printed package date'),
       allergens: Array.isArray(record.allergens) ? record.allergens.map(String) : [],
+      suitability: Array.isArray(record.suitability) ? record.suitability.map(String) : [],
+      benefits: Array.isArray(record.benefits) ? record.benefits.map(String) : [],
+      risks: Array.isArray(record.risks) ? record.risks.map(String) : [],
       notes: Array.isArray(record.notes) ? record.notes.map(String) : [],
       ingredients: Array.isArray(record.ingredients) ? record.ingredients.map(String) : [],
       nutrition: record.nutrition && typeof record.nutrition === 'object' ? record.nutrition : {},
