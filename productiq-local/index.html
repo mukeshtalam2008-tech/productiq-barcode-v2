@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f7f2" />
+  <meta name="description" content="Scan product barcodes and review information from your local catalog." />
+  <title>ProductIQ — product scanner</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="ProductIQ home">
+        <span class="brand-mark" aria-hidden="true">P<span>i</span></span>
+        <span class="brand-name">product<span>iq</span></span>
+      </a>
+      <div class="top-actions">
+        <span class="privacy-chip"><span class="privacy-dot" aria-hidden="true"></span>Stored on this device</span>
+        <button class="history-trigger" id="historyButton" type="button" aria-haspopup="dialog" aria-controls="historyDialog">
+          <span class="history-icon" aria-hidden="true">↺</span><span>Recent scans</span><span class="history-count" id="historyCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> PRODUCT SCANNER</p>
+          <h1 id="pageTitle">Know what<br /><em>you’re picking.</em></h1>
+          <p class="hero-copy">Scan a barcode to see product details from your local catalog. Check the package label for final ingredient and allergen information.</p>
+        </div>
+        <div class="hero-side-note"><span class="note-number">01</span><span>Scan a product<br />or try a demo</span></div>
+      </section>
+
+      <section class="workspace" aria-label="Product scanner">
+        <section class="scan-card" aria-labelledby="scanHeading">
+          <div class="card-heading">
+            <div><p class="eyebrow eyebrow-small">READY WHEN YOU ARE</p><h2 id="scanHeading">Scan a barcode</h2></div>
+            <span class="camera-indicator" id="cameraIndicator"><span></span><span id="cameraIndicatorText">Camera off</span></span>
+          </div>
+
+          <div class="camera-view" id="cameraView">
+            <video id="camera" autoplay muted playsinline aria-label="Live camera preview"></video>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <div class="scan-symbol" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
+              <p>Line up the barcode inside the frame</p>
+              <small>Your camera stays on this device</small>
+            </div>
+            <div class="camera-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="camera-toast" id="cameraToast" role="status" aria-live="polite">Camera is off</div>
+          </div>
+
+          <div class="scan-actions">
+            <button class="button button-primary" id="scanButton" type="button"><span class="button-icon" aria-hidden="true">⌗</span><span>Start camera</span></button>
+            <button class="button button-secondary" id="uploadButton" type="button"><span class="button-icon" aria-hidden="true">↥</span><span>Upload a photo</span></button>
+            <input id="photoInput" type="file" accept="image/*" hidden />
+          </div>
+
+          <div class="manual-entry">
+            <div class="divider-label"><span></span><small>OR TYPE IT IN</small><span></span></div>
+            <form id="manualForm" novalidate>
+              <label for="barcodeInput">Barcode number</label>
+              <div class="input-row">
+                <input id="barcodeInput" name="barcode" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Enter 8 to 14 digits" aria-describedby="barcodeHelp barcodeError" />
+                <button class="button button-dark" type="submit">Look up <span aria-hidden="true">↗</span></button>
+              </div>
+              <p class="field-help" id="barcodeHelp">Numbers stay in your browser’s local catalog.</p>
+              <p class="field-error" id="barcodeError" role="alert" hidden></p>
+            </form>
+          </div>
+
+          <div class="demo-codes">
+            <p>TRY A DEMO</p>
+            <button type="button" class="demo-chip" data-code="8901058897825"><span class="demo-glyph" aria-hidden="true">✳</span><span><strong>Corn Flakes</strong><small>8901058897825</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
+            <button type="button" class="demo-chip" data-code="8901491101726"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">✳</span><span><strong>Parle-G biscuits</strong><small>8901491101726</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
+          </div>
+        </section>
+
+        <aside class="side-column">
+          <section class="result-card" id="resultCard" aria-live="polite" aria-labelledby="resultTitle">
+            <div class="result-empty" id="resultEmpty">
+              <div class="empty-orbit" aria-hidden="true"><span>Pi</span><i></i><i></i><i></i></div>
+              <p class="eyebrow eyebrow-small">YOUR PRODUCT, AT A GLANCE</p>
+              <h2 id="resultTitle">Your scan<br />will show up here.</h2>
+              <p>Product information appears when a barcode matches a record in the local catalog.</p>
+              <div class="empty-note"><span aria-hidden="true">↳</span> No product details are guessed or fetched online.</div>
+            </div>
+
+            <div class="product-result" id="productResult" hidden>
+              <div class="product-kicker"><span class="result-tag" id="resultTag">LOCAL RECORD</span><button class="result-close" id="clearResultButton" type="button" aria-label="Clear product details">×</button></div>
+              <p class="eyebrow eyebrow-small" id="productCategory">PRODUCT CATEGORY</p>
+              <h2 id="productName">Product name</h2>
+              <p class="product-meta" id="productMeta">Brand · Barcode</p>
+              <div class="safety-note" id="safetyNote"><span class="safety-icon" aria-hidden="true">!</span><span><strong>Check the package label</strong><small>Use printed packaging for allergy and expiry decisions.</small></span></div>
+
+              <div class="product-tabs" role="tablist" aria-label="Product information">
+                <button class="product-tab is-active" id="tabOverview" role="tab" aria-selected="true" aria-controls="panelOverview" data-panel="panelOverview" type="button">Overview</button>
+                <button class="product-tab" id="tabIngredients" role="tab" aria-selected="false" aria-controls="panelIngredients" data-panel="panelIngredients" type="button" tabindex="-1">Ingredients</button>
+                <button class="product-tab" id="tabNutrition" role="tab" aria-selected="false" aria-controls="panelNutrition" data-panel="panelNutrition" type="button" tabindex="-1">Nutrition</button>
+              </div>
+              <div class="tab-panel" id="panelOverview" role="tabpanel" aria-labelledby="tabOverview">
+                <h3>Allergens &amp; suitability</h3><ul class="detail-list" id="allergenList"></ul>
+                <h3 class="subsection-heading">Notes</h3><ul class="detail-list detail-list-soft" id="notesList"></ul>
+              </div>
+              <div class="tab-panel" id="panelIngredients" role="tabpanel" aria-labelledby="tabIngredients" hidden>
+                <h3>Ingredients</h3><ol class="ingredient-list" id="ingredientList"></ol>
+              </div>
+              <div class="tab-panel" id="panelNutrition" role="tabpanel" aria-labelledby="tabNutrition" hidden>
+                <h3>Nutrition per 100 g</h3><div class="nutrition-grid" id="nutritionGrid"></div>
+                <div class="expiry-card"><span class="expiry-icon" aria-hidden="true">◷</span><span><small>EXPIRY</small><strong id="expiryText">Check the printed date</strong></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="record-card" id="recordCard" hidden>
+            <p class="eyebrow eyebrow-small">NOT IN YOUR CATALOG</p>
+            <h2>Add a local product record</h2>
+            <p class="record-code">Barcode <strong id="unknownBarcode"></strong></p>
+            <form id="recordForm">
+              <label for="recordName">Product name</label><input id="recordName" required maxlength="100" placeholder="e.g. Oat biscuits" />
+              <label for="recordBrand">Brand</label><input id="recordBrand" maxlength="100" placeholder="Brand name" />
+              <label for="recordIngredients">Ingredients</label><textarea id="recordIngredients" rows="3" placeholder="Separate ingredients with commas"></textarea>
+              <label for="recordAllergens">Allergens</label><input id="recordAllergens" placeholder="Separate allergens with commas" />
+              <button class="button button-primary record-save" type="submit">Save to this device</button>
+            </form>
+          </section>
+
+          <section class="catalog-card">
+            <div class="catalog-copy"><span class="catalog-icon" aria-hidden="true">⌘</span><div><h2>Your catalog</h2><p>Manage records stored in this browser.</p></div></div>
+            <div class="catalog-actions"><button id="exportButton" type="button">Export JSON <span aria-hidden="true">↗</span></button><button id="importButton" type="button">Import JSON <span aria-hidden="true">↙</span></button><input id="catalogFile" type="file" accept="application/json,.json" hidden /></div>
+            <p class="catalog-status" id="catalogStatus" role="status" aria-live="polite"></p>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer"><span>ProductIQ <span aria-hidden="true">·</span> local by design</span><span>Always verify details on the product packaging.</span></footer>
+  </div>
+
+  <dialog class="history-dialog" id="historyDialog" aria-labelledby="historyDialogTitle">
+    <div class="dialog-heading"><div><p class="eyebrow eyebrow-small">ON THIS DEVICE</p><h2 id="historyDialogTitle">Recent scans</h2></div><button class="result-close dialog-close" id="historyCloseButton" type="button" aria-label="Close recent scans">×</button></div>
+    <p class="history-empty" id="historyEmpty">Your recent scans will appear here.</p>
+    <ul class="history-list" id="historyList"></ul>
+  </dialog>
+</body>
+</html>
