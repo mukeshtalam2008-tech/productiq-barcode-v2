@@ -29,9 +29,8 @@
         <div>
           <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> PRODUCT SCANNER</p>
           <h1 id="pageTitle">Know what<br /><em>you’re picking.</em></h1>
-          <p class="hero-copy">Scan a barcode to see product details from the shared catalog. Check the package label for final ingredient and allergen information.</p>
+          <p class="hero-copy">Scan a barcode or search the full catalog by product name or brand.</p>
         </div>
-        <div class="hero-side-note"><span class="note-number">01</span><span>Scan a product<br />or try a demo</span></div>
       </section>
 
       <section class="workspace" aria-label="Product scanner">
@@ -65,6 +64,7 @@
               <div class="search-results" id="productSearchResults" role="listbox" aria-label="Product search results" hidden></div>
             </div>
             <p class="field-help" id="productSearchHelp">Search the full public catalog, then open a product to view its barcode and details.</p>
+            <p class="catalog-load-status" id="catalogLoadStatus" role="status" aria-live="polite">Loading public catalog...</p>
             <div class="divider-label"><span></span><small>OR TYPE IT IN</small><span></span></div>
             <form id="manualForm" novalidate>
               <label for="barcodeInput">Barcode number</label>
@@ -77,16 +77,6 @@
             </form>
           </div>
 
-          <div class="demo-codes">
-            <p>TRY A DEMO</p>
-            <p class="catalog-load-status" id="catalogLoadStatus" role="status" aria-live="polite">Loading public catalog...</p>
-            <button type="button" class="demo-chip" data-code="8901058897825"><span class="demo-glyph" aria-hidden="true">✳</span><span><strong>Corn Flakes</strong><small>8901058897825</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
-            <button type="button" class="demo-chip" data-code="8901491101726"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">✳</span><span><strong>Parle-G biscuits</strong><small>8901491101726</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
-            <button type="button" class="demo-chip" data-code="8901058001504"><span class="demo-glyph" aria-hidden="true">✳</span><span><strong>Maggi noodles</strong><small>8901058001504</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
-            <button type="button" class="demo-chip" data-code="8904063201678"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">✳</span><span><strong>Lay's Magic Masala</strong><small>8904063201678</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
-            <button type="button" class="demo-chip" data-code="8906009070017"><span class="demo-glyph" aria-hidden="true">✳</span><span><strong>Aashirvaad Atta</strong><small>8906009070017</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
-            <button type="button" class="demo-chip" data-code="8901725111806"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">✳</span><span><strong>Britannia Good Day</strong><small>8901725111806</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
-          </div>
         </section>
 
         <aside class="side-column">
@@ -109,7 +99,6 @@
                 <strong id="productPrice">Checking price reports...</strong>
                 <small id="productPriceMeta">Prices may vary by store and date.</small>
               </div>
-              <div class="safety-note" id="safetyNote"><span class="safety-icon" aria-hidden="true">!</span><span><strong>Check the package label</strong><small>Use printed packaging for allergy and expiry decisions.</small></span></div>
 
               <div class="product-tabs" role="tablist" aria-label="Product information">
                 <button class="product-tab is-active" id="tabOverview" role="tab" aria-selected="true" aria-controls="panelOverview" data-panel="panelOverview" type="button">Overview</button>
@@ -121,7 +110,7 @@
                 <h3 class="subsection-heading">Notes</h3><ul class="detail-list detail-list-soft" id="notesList"></ul>
               </div>
               <div class="tab-panel" id="panelIngredients" role="tabpanel" aria-labelledby="tabIngredients" hidden>
-                <h3>Ingredients</h3><p class="ingredients-status" id="ingredientStatus" role="status" aria-live="polite"></p><ol class="ingredient-list" id="ingredientList"></ol><p class="ingredients-source">Ingredient data can be incomplete. Check the product package before use.</p>
+                <h3>Ingredients</h3><p class="ingredients-status" id="ingredientStatus" role="status" aria-live="polite"></p><ol class="ingredient-list" id="ingredientList"></ol><p class="ingredients-source">Ingredient data can be incomplete.</p>
               </div>
               <div class="tab-panel" id="panelNutrition" role="tabpanel" aria-labelledby="tabNutrition" hidden>
                 <h3 id="nutritionHeading">Nutrition (as reported)</h3><div class="nutrition-grid" id="nutritionGrid"></div>
@@ -152,7 +141,7 @@
       </section>
     </main>
 
-    <footer class="footer"><span>ProductIQ <span aria-hidden="true">·</span> local by design</span><span><a href="https://huggingface.co/datasets/PackSense/packsense-india">PackSense India / Open Food Facts</a> · <a href="https://prices.openfoodfacts.org/">Open Prices</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Verify details on packaging.</span></footer>
+    <footer class="footer"><span>ProductIQ <span aria-hidden="true">·</span> local by design</span><span><a href="https://huggingface.co/datasets/PackSense/packsense-india">PackSense India / Open Food Facts</a> · <a href="https://prices.openfoodfacts.org/">Open Prices</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Product details may be incomplete.</span></footer>
   </div>
 
   <dialog class="history-dialog" id="historyDialog" aria-labelledby="historyDialogTitle">

@@ -160,7 +160,7 @@ async function loadIngredients(code) {
     const items = structured.length ? structured : (text ? [text] : []);
     ingredientCache[code] = { items, source: 'Open Food Facts', savedAt: Date.now() };
     saveIngredientCache();
-    if (selectedCode === code) setIngredientView(items, items.length ? 'Ingredient details from Open Food Facts. Check the package for the current list.' : 'No ingredient list has been provided for this product.');
+    if (selectedCode === code) setIngredientView(items, items.length ? 'Ingredient details from Open Food Facts. This list may be incomplete.' : 'No ingredient list has been provided for this product.');
   } catch {
     if (selectedCode === code) setIngredientView([], 'Ingredient details could not be loaded. Select Ingredients again to retry.');
   }
@@ -292,9 +292,8 @@ function renderProduct(code, product) {
     brand: 'Unknown product',
     category: 'Unverified barcode',
     quantity: '',
-    expiry: 'Check the printed package date',
     allergens: ['No allergen details are saved for this barcode.'],
-    notes: ['Use the package label as the source of product information.'],
+    notes: ['No public product details were found for this barcode.'],
     ingredients: ['No ingredients saved.'],
     nutrition: {},
   };
@@ -307,11 +306,6 @@ function renderProduct(code, product) {
   $('#productName').textContent = displayed.name || 'Unnamed product';
   const details = [displayed.brand, displayed.quantity, code].filter(Boolean);
   $('#productMeta').textContent = details.join(' · ');
-  $('#safetyNote').classList.toggle('safety-note-warning', unknown);
-  $('#safetyNote').querySelector('strong').textContent = unknown ? 'No verified product information' : 'Check the package label';
-  $('#safetyNote').querySelector('small').textContent = unknown
-    ? 'This barcode is not in the local catalog. Add a record from the package.'
-    : 'Use printed packaging for final ingredient and allergen information.';
   loadPrices(code, displayed.price || '');
 
   appendList($('#allergenList'), displayed.allergens, 'No allergen entry is available.');
@@ -514,7 +508,6 @@ function normalizeImportedCatalog(value) {
       category: String(record.category || 'Category not listed').trim(),
       quantity: String(record.quantity || ''),
       price: String(record.price || ''),
-      expiry: String(record.expiry || 'Check the printed package date'),
       allergens: Array.isArray(record.allergens) ? record.allergens.map(String) : [],
       suitability: Array.isArray(record.suitability) ? record.suitability.map(String) : [],
       benefits: Array.isArray(record.benefits) ? record.benefits.map(String) : [],
@@ -568,8 +561,6 @@ $('#photoInput').addEventListener('change', async (event) => {
     event.target.value = '';
   }
 });
-document.querySelectorAll('[data-code]').forEach((button) => button.addEventListener('click', () => lookUpCode(button.dataset.code)));
-
 document.querySelectorAll('.product-tab').forEach((tab, index, tabs) => {
   tab.addEventListener('click', () => {
     showPanel(tab.dataset.panel);
@@ -616,9 +607,8 @@ $('#recordForm').addEventListener('submit', (event) => {
     category: 'Locally added record',
     quantity: '',
     price: $('#recordPrice').value.trim(),
-    expiry: 'Check the printed package date',
     allergens: splitList($('#recordAllergens').value).map((item) => `Contains ${item}`),
-    notes: ['Review the package for suitability and product claims.'],
+    notes: ['Review product details and claims.'],
     ingredients: splitList($('#recordIngredients').value),
     nutrition: {},
   };

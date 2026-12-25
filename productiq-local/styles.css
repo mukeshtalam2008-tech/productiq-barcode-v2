@@ -39,8 +39,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .hero h1 { margin: 18px 0 11px; font: 500 clamp(48px, 6vw, 70px)/.99 Manrope, sans-serif; letter-spacing: -.085em; }
 .hero h1 em { color: var(--green); font-style: normal; }
 .hero-copy { max-width: 505px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
-.hero-side-note { align-self: flex-end; display: flex; align-items: center; gap: 12px; margin: 0 4px 10px 20px; color: var(--muted); font-size: 10px; line-height: 1.6; }
-.note-number { color: #a5b3a8; font: 500 30px Manrope, sans-serif; letter-spacing: -.08em; }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(350px, .96fr); align-items: start; gap: 20px; padding-bottom: 25px; }
 .scan-card, .result-card, .record-card, .catalog-card { border: 1px solid #e5eae2; border-radius: 20px; background: var(--white); box-shadow: var(--shadow); }
@@ -104,17 +102,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .input-row input:focus, .record-card input:focus, .record-card textarea:focus { border-color: #75a78a; outline: 0; box-shadow: 0 0 0 3px #e6f1e9; }
 .field-help, .field-error { margin: 7px 0 0; color: #98a39a; font-size: 9px; }
 .field-error { color: #ad4d40; }
-.demo-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 19px; padding-top: 16px; border-top: 1px solid #eff2ee; }
-.demo-codes > p { grid-column: 1 / -1; margin: 0 0 2px; color: #909b91; font-size: 8px; font-weight: 800; letter-spacing: .15em; }
-.demo-codes > .catalog-load-status { margin: -3px 0 4px; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 0; }
-.demo-chip { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 9px; border: 1px solid #e6ebe5; border-radius: 11px; background: #fff; text-align: left; cursor: pointer; transition: .17s ease; }
-.demo-chip:hover { border-color: #b6cbbb; background: #fbfdfb; transform: translateY(-1px); }
-.demo-glyph { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; border-radius: 9px; background: #e9f1e8; color: #59846a; font-size: 14px; }
-.demo-glyph-peach { background: #fbede6; color: #c17555; }
-.demo-chip > span:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
-.demo-chip strong { overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.demo-chip small { color: #8b978d; font-size: 8px; }
-.demo-arrow { margin-left: auto; color: #94a296; font-size: 12px; }
+.catalog-load-status { margin: 7px 0 0; color: var(--green); font-size: 9px; font-weight: 700; }
 
 .side-column { display: grid; gap: 14px; }
 .result-card { min-height: 470px; overflow: hidden; }
@@ -140,11 +128,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .price-label { color: #849287; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
 .price-card strong { color: var(--green-dark); font: 700 20px Manrope, sans-serif; letter-spacing: -.04em; }
 .price-card small { color: #879389; font-size: 9px; line-height: 1.45; }
-.safety-note { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid #efe1ce; border-radius: 11px; background: #fffaf3; }
-.safety-icon { width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center; border-radius: 8px; background: #f5e7d2; color: #9b6a29; font: 800 13px Manrope, sans-serif; }
-.safety-note > span:last-child { display: grid; gap: 3px; }
-.safety-note strong { color: #72542a; font-size: 9px; }
-.safety-note small { color: #9a8565; font-size: 8px; line-height: 1.4; }
 .product-tabs { display: flex; gap: 15px; margin: 21px 0 17px; border-bottom: 1px solid #edf0ec; }
 .product-tab { position: relative; min-height: 35px; padding: 0 2px 10px; border: 0; background: transparent; color: #98a198; font-size: 10px; font-weight: 700; cursor: pointer; }
 .product-tab::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: transparent; content: ""; }
@@ -219,7 +202,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .hero { min-height: 246px; align-items: flex-start; padding: 35px 0 26px; }
   .hero h1 { margin-top: 17px; font-size: clamp(45px, 12vw, 60px); }
   .hero-copy { max-width: 330px; font-size: 11px; }
-  .hero-side-note { display: none; }
   .scan-card { padding: 18px; border-radius: 17px; }
   .card-heading h2 { font-size: 21px; }
   .camera-view, .camera-placeholder { min-height: 244px; }
@@ -227,7 +209,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .scan-actions { gap: 7px; }
   .button { min-height: 43px; padding-inline: 9px; font-size: 10px; }
   .button-dark { min-width: 99px; }
-  .demo-codes { grid-template-columns: 1fr; }
   .result-card, .result-empty { min-height: 350px; }
   .result-empty { padding: 25px; }
   .product-result { padding: 20px; }
