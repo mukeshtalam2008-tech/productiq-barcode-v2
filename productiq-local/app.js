@@ -37,7 +37,7 @@ function readStoredCatalog() {
 async function loadBundledCatalog() {
   const status = $('#catalogLoadStatus');
   try {
-    const response = await fetch('./catalog.json?v=20261225-22081b', { cache: 'no-cache' });
+    const response = await fetch('./catalog.json?v=20261225-432-prices', { cache: 'no-cache' });
     if (!response.ok) throw new Error('Catalog request failed');
     products = normalizeImportedCatalog(await response.json());
     catalogReady = true;
@@ -180,7 +180,7 @@ function formatPrice(price, currency) {
   }
 }
 
-function displayPrices(code, reports, fallbackPrice = '') {
+function displayPrices(code, reports, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '') {
   const value = $('#productPrice');
   const meta = $('#productPriceMeta');
   const validReports = Array.isArray(reports) ? reports.filter((item) => item.price !== null && item.price !== undefined && Number.isFinite(Number(item.price))) : [];
@@ -192,18 +192,19 @@ function displayPrices(code, reports, fallbackPrice = '') {
     return;
   }
   if (fallbackPrice && String(fallbackPrice).trim()) {
-    value.textContent = String(fallbackPrice).trim();
-    meta.textContent = 'Price saved in this product record';
+    const amount = Number(fallbackPrice);
+    value.textContent = fallbackCurrency && Number.isFinite(amount) ? formatPrice(amount, fallbackCurrency) : String(fallbackPrice).trim();
+    meta.textContent = fallbackMeta || 'Price saved in this product record';
     return;
   }
   value.textContent = 'No price reported';
   meta.textContent = 'Open Prices has no report for this barcode yet.';
 }
 
-async function loadPrices(code, fallbackPrice = '') {
+async function loadPrices(code, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '') {
   const cached = priceCache[code];
   if (cached && Date.now() - cached.savedAt < priceCacheAge) {
-    displayPrices(code, cached.items, fallbackPrice);
+    displayPrices(code, cached.items, fallbackPrice, fallbackMeta, fallbackCurrency);
     return;
   }
   $('#productPrice').textContent = 'Checking price reports...';
@@ -222,11 +223,12 @@ async function loadPrices(code, fallbackPrice = '') {
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     priceCache[code] = { items: reports.slice(0, 10), savedAt: Date.now() };
     savePriceCache();
-    if (selectedCode === code) displayPrices(code, reports, fallbackPrice);
+    if (selectedCode === code) displayPrices(code, reports, fallbackPrice, fallbackMeta, fallbackCurrency);
   } catch {
     if (selectedCode === code) {
-      $('#productPrice').textContent = fallbackPrice ? String(fallbackPrice) : 'Price data unavailable';
-      $('#productPriceMeta').textContent = fallbackPrice ? 'Price saved in this product record' : 'Could not reach Open Prices. Try again later.';
+      const amount = Number(fallbackPrice);
+      $('#productPrice').textContent = fallbackPrice ? (fallbackCurrency && Number.isFinite(amount) ? formatPrice(amount, fallbackCurrency) : String(fallbackPrice)) : 'Price data unavailable';
+      $('#productPriceMeta').textContent = fallbackPrice ? (fallbackMeta || 'Price saved in this product record') : 'Could not reach Open Prices. Try again later.';
     }
   }
 }
@@ -306,7 +308,8 @@ function renderProduct(code, product) {
   $('#productName').textContent = displayed.name || 'Unnamed product';
   const details = [displayed.brand, displayed.quantity, code].filter(Boolean);
   $('#productMeta').textContent = details.join(' · ');
-  loadPrices(code, displayed.price || '');
+  const savedPriceMeta = [displayed.priceLocation, displayed.priceDate ? `reported ${displayed.priceDate}` : '', displayed.priceSource].filter(Boolean).join(' · ');
+  loadPrices(code, displayed.price || '', savedPriceMeta, displayed.priceCurrency || '');
 
   appendList($('#allergenList'), displayed.allergens, 'No allergen entry is available.');
   const notes = [
@@ -508,6 +511,10 @@ function normalizeImportedCatalog(value) {
       category: String(record.category || 'Category not listed').trim(),
       quantity: String(record.quantity || ''),
       price: String(record.price || ''),
+      priceCurrency: String(record.priceCurrency || ''),
+      priceDate: String(record.priceDate || ''),
+      priceLocation: String(record.priceLocation || ''),
+      priceSource: String(record.priceSource || ''),
       allergens: Array.isArray(record.allergens) ? record.allergens.map(String) : [],
       suitability: Array.isArray(record.suitability) ? record.suitability.map(String) : [],
       benefits: Array.isArray(record.benefits) ? record.benefits.map(String) : [],
