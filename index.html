@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f4f1e8" />
   <title>ProductIQ Barcode Scanner</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
   <main class="app">
@@ -31,7 +33,9 @@
 
       <button class="primary-button" id="scanButton" type="button">Start barcode scan</button>
       <button class="text-button" id="uploadButton" type="button">Upload a barcode photo</button>
+      <button class="text-button" id="ocrButton" type="button" hidden>Scan package label text</button>
       <input id="fileInput" type="file" accept="image/*" hidden />
+      <input id="labelInput" type="file" accept="image/*" capture="environment" hidden />
 
       <form class="manual-entry" id="manualForm">
         <label for="manualCode">Barcode number</label>
@@ -40,6 +44,12 @@
           <button type="submit">Check</button>
         </div>
       </form>
+
+      <div class="catalog-tools">
+        <button type="button" id="exportCatalog">Export local catalog</button>
+        <button type="button" id="importCatalog">Import catalog</button>
+        <input id="catalogInput" type="file" accept="application/json,.json" hidden />
+      </div>
 
       <div class="demo-row">
         <span>Try a demo code</span>
@@ -70,6 +80,11 @@
       </article>
 
       <div class="safety-strip" id="safetyStrip"><strong id="safetyTitle">Check locally</strong><span id="safetyText">Verify the package label</span></div>
+      <div class="ocr-box" id="ocrBox">
+        <h2>Package label text</h2>
+        <textarea id="ocrText" placeholder="Scan a package photo to read ingredients and expiry text"></textarea>
+        <button type="button" id="ocrSaveButton">Save text to this product</button>
+      </div>
       <form class="record-form" id="recordForm" hidden>
         <h2>Add this barcode to local catalog</h2>
         <input id="recordName" placeholder="Product name" required />

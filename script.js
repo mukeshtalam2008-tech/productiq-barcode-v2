@@ -3,7 +3,7 @@ const video=document.querySelector('#camera');
 const status=document.querySelector('#cameraStatus');
 const fallback=document.querySelector('#cameraFallback');
 const fileInput=document.querySelector('#fileInput');
-let stream=null,frameRequest=null,detecting=false,flashEnabled=false;
+let stream=null,frameRequest=null,detecting=false,zxingReader=null,zxingControls=null,currentCode=null;
 
 let catalog={
   '8901058897825':{name:'Kellogg\'s Corn Flakes',brand:'Kellogg\'s',category:'Breakfast cereal',quantity:'475 g',expiry:'Check the printed best-before date',suitability:['Suitable for adults and children over 3','Contains gluten'],allergens:['Contains wheat/gluten','May contain milk'],benefits:['Fortified with vitamins','Low in fat'],risks:['Moderate added sugar','Not suitable for gluten sensitivity'],ingredients:['Milled corn','Sugar','Malt extract','Salt','Vitamins and minerals'],nutrition:{Calories:'357 kcal',Sugar:'8 g',Protein:'7 g',Fiber:'3 g'}},
@@ -11,33 +11,44 @@ let catalog={
 };
 try{const saved=JSON.parse(localStorage.getItem('productiqCatalog')||'{}');catalog={...catalog,...saved}}catch(error){console.debug(error)}
 
-function show(name){Object.values(screens).forEach(screen=>screen.classList.remove('active'));screens[name].classList.add('active');window.scrollTo(0,0)}
+function show(name){Object.values(screens).forEach(screen=>screen.classList.remove('active'));screens[name].classList.add('active');window.scrollTo(0,0);if(name==='scanner')document.querySelector('#ocrButton').hidden=true}
 
 async function startCamera(){
-  if(!navigator.mediaDevices?.getUserMedia||!('BarcodeDetector' in window)){status.textContent='Barcode camera is unavailable; use the photo or enter the number';return false}
+  if(!navigator.mediaDevices?.getUserMedia){status.textContent='Camera unavailable; use photo or manual entry';return false}
   stopCamera(false);
   try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:60},advanced:[{focusMode:'continuous'}]}}).catch(()=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}));
-    video.srcObject=stream;fallback.style.display='none';video.style.display='block';await video.play();status.textContent='Hold barcode flat; fill most of the white frame';detecting=true;detectBarcodes();return true
+    fallback.style.display='none';video.style.display='block';
+    if(window.ZXing?.BrowserMultiFormatReader){
+      zxingReader=new ZXing.BrowserMultiFormatReader();
+      status.textContent='Starting barcode camera...';
+      zxingControls=await zxingReader.decodeFromVideoDevice(undefined,video,(result,error)=>{
+        if(!result)return;
+        const code=String(result.getText()).replace(/[^0-9A-Za-z]/g,'');
+        if(/^\d{8,14}$/.test(code))handleBarcode(code);
+      });
+      status.textContent='Hold barcode flat and fill the frame';
+      return true;
+    }
+
+    if(!('BarcodeDetector' in window)){status.textContent='Use a photo or enter the barcode number';return false}
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:60}}});
+    video.srcObject=stream;await video.play();status.textContent='Hold barcode flat and fill the frame';detecting=true;detectBarcodes();return true;
   }catch(error){fallback.style.display='grid';video.style.display='none';status.textContent=error.name==='NotAllowedError'?'Camera permission denied':'Camera unavailable'}return false
 }
 
-function stopCamera(resetStatus=true){detecting=false;if(frameRequest)cancelAnimationFrame(frameRequest);frameRequest=null;if(stream){stream.getTracks().forEach(track=>track.stop())}stream=null;video.pause();video.srcObject=null;video.style.display='none';fallback.style.display='grid';if(resetStatus)status.textContent='Camera ready'}
+function stopCamera(resetStatus=true){detecting=false;if(frameRequest)cancelAnimationFrame(frameRequest);frameRequest=null;if(zxingReader&&typeof zxingReader.reset==='function')zxingReader.reset();zxingReader=null;zxingControls=null;if(stream){stream.getTracks().forEach(track=>track.stop())}stream=null;if(video){video.pause();video.srcObject=null;video.style.display='none'}if(fallback)fallback.style.display='grid';if(resetStatus&&status)status.textContent='Camera ready'}
 
 async function detectBarcodes(){
-  if(detecting&&!('BarcodeDetector' in window)){status.textContent='BarcodeDetector unavailable';return}
-  const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+  if(!detecting||!('BarcodeDetector' in window))return;
+  const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf','code_39']});
   const scan=async()=>{
     if(!detecting||video.readyState<2){frameRequest=requestAnimationFrame(scan);return}
-    try{
-      const detected=await detector.detect(video);
-      if(detected.length){const code=detected[0].rawValue.replace(/[^0-9A-Za-z]/g,'');if(/^\d{8,14}$/.test(code)){handleBarcode(code);return}}
-    }catch(error){console.debug(error)}
+    try{const detected=await detector.detect(video);if(detected.length){const code=detected[0].rawValue.replace(/[^0-9A-Za-z]/g,'');if(/^\d{8,14}$/.test(code)){handleBarcode(code);return}}}catch(error){console.debug(error)}
     frameRequest=requestAnimationFrame(scan)
   };frameRequest=requestAnimationFrame(scan)
 }
 
-function handleBarcode(code){stopCamera(false);document.querySelector('#loadingCode').textContent=code;show('loading');setTimeout(()=>showProduct(code),650)}
+function handleBarcode(code){stopCamera(false);currentCode=code;document.querySelector('#loadingCode').textContent=code;show('loading');setTimeout(()=>showProduct(code),650)}
 
 function showProduct(code){
   const product=catalog[code];
@@ -51,7 +62,12 @@ function showUnknown(code){
 }
 
 function renderProduct(code,product){
-  show('result');document.querySelector('#recordForm').hidden=true;document.querySelector('#productNumber').textContent=product.category==='Unknown product'?'?':'01';document.querySelector('#productCategory').textContent=product.category.toUpperName();document.querySelector('#productName').textContent=product.name;document.querySelector('#productMeta').textContent=`${product.brand} • ${product.quantity||'Barcode'} • ${code}`;
+  show('result');
+  currentCode=code;
+  document.querySelector('#ocrButton').hidden=false;
+  const savedText=JSON.parse(localStorage.getItem('productiqLabelText')||'{}')[code]||'';
+  document.querySelector('#ocrText').value=savedText;
+document.querySelector('#recordForm').hidden=true;document.querySelector('#productNumber').textContent=product.category==='Unknown product'?'?':'01';document.querySelector('#productCategory').textContent=product.category.toUpperName();document.querySelector('#productName').textContent=product.name;document.querySelector('#productMeta').textContent=`${product.brand} • ${product.quantity||'Barcode'} • ${code}`;
   const strip=document.querySelector('#safetyStrip');strip.className='safety-strip'+(product.category==='Unknown product'?' danger':'');document.querySelector('#safetyTitle').textContent=product.category==='Unknown product'?'Unverified product':'Review package allergens';document.querySelector('#safetyText').textContent=product.category==='Unknown product'?'This barcode is not in the local catalog':'Use the printed label for final allergy and expiry decisions';
   fillItems('#allergenList',product.allergens,'!');fillItems('#suitabilityList',product.suitability,'✓');fillItems('#benefitRiskList',[...product.benefits.map(x=>'Benefit: '+x),...product.risks.map(x=>'Risk: '+x)],'i');
   document.querySelector('#ingredientList').innerHTML=product.ingredients.map(x=>`<li>${escapeHtml(x)}</li>`).join('');
@@ -65,10 +81,26 @@ String.prototype.toUpperName=function(){return this.toUpperCase()};
 
 document.querySelector('#scanButton').addEventListener('click',startCamera);
 document.querySelector('#uploadButton').addEventListener('click',()=>fileInput.click());
-document.querySelector('#fileInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});const found=await detector.detect(bitmap);const code=found[0]?.rawValue;if(code)handleBarcode(code.replace(/[^0-9A-Za-z]/g,''));else status.textContent='No barcode found'}catch(error){status.textContent='Could not read this image'}finally{fileInput.value=''}});
+document.querySelector('#ocrButton').addEventListener('click',()=>document.querySelector('#labelInput').click());
+document.querySelector('#fileInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{
+  if(window.ZXing?.BrowserMultiFormatReader){const reader=new ZXing.BrowserMultiFormatReader();const img=document.createElement('img');const url=URL.createObjectURL(file);img.src=url;await img.decode();const result=await reader.decodeFromImageElement(img);URL.revokeObjectURL(url);const code=String(result.getText()).replace(/[^0-9A-Za-z]/g,'');if(/^\d{8,14}$/.test(code)){handleBarcode(code);return}}
+  const bitmap=await createImageBitmap(file);if('BarcodeDetector' in window){const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf','code_39']});const found=await detector.detect(bitmap);const code=found[0]?.rawValue;if(code){handleBarcode(code.replace(/[^0-9A-Za-z]/g,''));return}}
+  status.textContent='No barcode found. Hold the barcode closer and improve light.'
+}catch(error){status.textContent='Could not read this image'}finally{fileInput.value=''}});
 document.querySelectorAll('[data-code]').forEach(button=>button.addEventListener('click',()=>handleBarcode(button.dataset.code)));
 document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));tab.classList.add('active');document.querySelector('#'+tab.dataset.tab).classList.add('active')}));
 document.querySelector('#backButton').addEventListener('click',()=>show('scanner'));document.querySelector('#closeButton').addEventListener('click',()=>{stopCamera();show('scanner')});document.querySelector('#historyButton').addEventListener('click',()=>show('scanner'));
 document.querySelector('#manualForm').addEventListener('submit',(event)=>{event.preventDefault();const code=document.querySelector('#manualCode').value.trim();if(/^\d{8,14}$/.test(code)){handleBarcode(code)}});
 document.querySelector('#recordForm').addEventListener('submit',(event)=>{event.preventDefault();const code=event.currentTarget.dataset.code;const ingredients=document.querySelector('#recordIngredients').value.split(',').map(x=>x.trim()).filter(Boolean);const allergens=document.querySelector('#recordAllergens').value.split(',').map(x=>x.trim()).filter(Boolean);const name=document.querySelector('#recordName').value.trim();if(!code||!name)return;const product={name,brand:document.querySelector('#recordBrand').value.trim()||'Local record',category:'Locally verified record',quantity:'',expiry:'Check the printed package date',suitability:['Suitability depends on the printed label'],allergens:allergens.length?allergens.map(x=>'Contains '+x):['No allergen entry provided'],benefits:['Benefits not entered'],risks:['Verify benefits and expiry against the package'],ingredients:ingredients.length?ingredients:['Ingredients not entered'],nutrition:{Calories:'—',Sugar:'—',Protein:'—',Fiber:'—'}};const saved=JSON.parse(localStorage.getItem('productiqCatalog')||'{}');saved[code]=product;localStorage.setItem('productiqCatalog',JSON.stringify(saved));catalog[code]=product;event.currentTarget.reset();renderProduct(code,product)});
+async function scanLabelText(file){
+  if(!window.Tesseract){document.querySelector('#ocrText').value='OCR library unavailable. Enter label text manually.';return}
+  document.querySelector('#ocrText').value='Reading label...';
+  const result=await Tesseract.recognize(file,'eng',{logger(message){if(message.status==='recognizing text')document.querySelector('#ocrText').value=`Reading label... ${Math.round((message.progress||0)*100)}%`}});
+  document.querySelector('#ocrText').value=(result.data.text||'').trim();
+}
+document.querySelector('#labelInput').addEventListener('change',event=>{const file=event.target.files?.[0];if(file)scanLabelText(file)});
+document.querySelector('#ocrSaveButton').addEventListener('click',()=>{if(!currentCode)return;const saved=JSON.parse(localStorage.getItem('productiqLabelText')||'{}');saved[currentCode]=document.querySelector('#ocrText').value.trim();localStorage.setItem('productiqLabelText',JSON.stringify(saved));document.querySelector('#ocrSaveButton').textContent='Saved locally'});
+document.querySelector('#exportCatalog').addEventListener('click',()=>{const saved=JSON.parse(localStorage.getItem('productiqCatalog')||'{}');const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='productiq-catalog.json';link.click();URL.revokeObjectURL(link.href)});
+document.querySelector('#importCatalog').addEventListener('click',()=>document.querySelector('#catalogInput').click());
+document.querySelector('#catalogInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const imported=JSON.parse(await file.text());catalog={...catalog,...imported};localStorage.setItem('productiqCatalog',JSON.stringify({...JSON.parse(localStorage.getItem('productiqCatalog')||'{}'),...imported}));status.textContent='Catalog imported'}catch(error){status.textContent='Invalid catalog JSON'}finally{event.target.value=''}});
 window.addEventListener('beforeunload',()=>stopCamera(false));
