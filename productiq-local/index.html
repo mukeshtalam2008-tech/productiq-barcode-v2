@@ -7,7 +7,6 @@
   <meta name="description" content="Scan product barcodes and review information from your local catalog." />
   <title>ProductIQ â€” product scanner</title>
   <link rel="stylesheet" href="styles.css" />
-  <script src="catalog.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -30,7 +29,7 @@
         <div>
           <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">âœ³</span> PRODUCT SCANNER</p>
           <h1 id="pageTitle">Know what<br /><em>youâ€™re picking.</em></h1>
-          <p class="hero-copy">Scan a barcode to see product details from your local catalog. Check the package label for final ingredient and allergen information.</p>
+          <p class="hero-copy">Scan a barcode to see product details from the shared catalog. Check the package label for final ingredient and allergen information.</p>
         </div>
         <div class="hero-side-note"><span class="note-number">01</span><span>Scan a product<br />or try a demo</span></div>
       </section>
@@ -74,6 +73,7 @@
 
           <div class="demo-codes">
             <p>TRY A DEMO</p>
+            <p class="catalog-load-status" id="catalogLoadStatus" role="status" aria-live="polite">Loading public catalog...</p>
             <button type="button" class="demo-chip" data-code="8901058897825"><span class="demo-glyph" aria-hidden="true">âœ³</span><span><strong>Corn Flakes</strong><small>8901058897825</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
             <button type="button" class="demo-chip" data-code="8901491101726"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">âœ³</span><span><strong>Parle-G biscuits</strong><small>8901491101726</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
             <button type="button" class="demo-chip" data-code="8901058001504"><span class="demo-glyph" aria-hidden="true">âœ³</span><span><strong>Maggi noodles</strong><small>8901058001504</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
@@ -90,7 +90,7 @@
               <p class="eyebrow eyebrow-small">YOUR PRODUCT, AT A GLANCE</p>
               <h2 id="resultTitle">Your scan<br />will show up here.</h2>
               <p>Product information appears when a barcode matches a record in the local catalog.</p>
-              <div class="empty-note"><span aria-hidden="true">â†³</span> No product details are guessed or fetched online.</div>
+              <div class="empty-note"><span aria-hidden="true">â†³</span> Product details come from the shared catalog and may be incomplete.</div>
             </div>
 
             <div class="product-result" id="productResult" hidden>
@@ -113,7 +113,7 @@
                 <h3>Ingredients</h3><ol class="ingredient-list" id="ingredientList"></ol>
               </div>
               <div class="tab-panel" id="panelNutrition" role="tabpanel" aria-labelledby="tabNutrition" hidden>
-                <h3>Nutrition per 100 g</h3><div class="nutrition-grid" id="nutritionGrid"></div>
+                <h3 id="nutritionHeading">Nutrition (as reported)</h3><div class="nutrition-grid" id="nutritionGrid"></div>
                 <div class="expiry-card"><span class="expiry-icon" aria-hidden="true">â—·</span><span><small>EXPIRY</small><strong id="expiryText">Check the printed date</strong></span></div>
               </div>
             </div>
@@ -141,7 +141,7 @@
       </section>
     </main>
 
-    <footer class="footer"><span>ProductIQ <span aria-hidden="true">Â·</span> local by design</span><span>Always verify details on the product packaging.</span></footer>
+    <footer class="footer"><span>ProductIQ <span aria-hidden="true">·</span> local by design</span><span><a href="https://huggingface.co/datasets/PackSense/packsense-india">PackSense India / Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Verify details on packaging.</span></footer>
   </div>
 
   <dialog class="history-dialog" id="historyDialog" aria-labelledby="historyDialogTitle">
@@ -151,4 +151,5 @@
   </dialog>
 </body>
 </html>
+
 

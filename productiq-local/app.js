@@ -5,227 +5,7 @@ const storageKeys = {
   history: 'productiq.local.history.v1',
 };
 
-const products = {
-    "8904063201678":  {
-                          "barcode":  "8904063201678",
-                          "name":  "Lay\u0027s Indian Magic Masala",
-                          "brand":  "Lay\u0027s",
-                          "category":  "Packaged snack",
-                          "quantity":  "52 g",
-                          "expiry":  "Use the printed best-before date",
-                          "suitability":  [
-                                              "Check the package marking for vegetarian status",
-                                              "Contains potato"
-                                          ],
-                          "allergens":  [
-                                            "May contain milk, soy and wheat",
-                                            "Contains spice flavourings"
-                                        ],
-                          "benefits":  [
-                                           "Convenient savoury snack"
-                                       ],
-                          "risks":  [
-                                        "High sodium",
-                                        "High fat",
-                                        "Contains flavour enhancers"
-                                    ],
-                          "ingredients":  [
-                                              "Potato",
-                                              "Edible vegetable oil",
-                                              "Spices",
-                                              "Flavouring agents",
-                                              "Salt",
-                                              "Sugar"
-                                          ],
-                          "nutrition":  {
-                                            "Calories":  "---",
-                                            "Sugar":  "---",
-                                            "Protein":  "---",
-                                            "Fiber":  "---"
-                                        }
-                      },
-    "8901725111806":  {
-                          "barcode":  "8901725111806",
-                          "name":  "Britannia Good Day",
-                          "brand":  "Britannia",
-                          "category":  "Packaged biscuits",
-                          "quantity":  "75 g",
-                          "expiry":  "Use the printed best-before date",
-                          "suitability":  [
-                                              "Contains wheat",
-                                              "Check vegetarian marking"
-                                          ],
-                          "allergens":  [
-                                            "Contains wheat/gluten",
-                                            "May contain milk and soy"
-                                        ],
-                          "benefits":  [
-                                           "Convenient baked snack"
-                                       ],
-                          "risks":  [
-                                        "Contains added sugar",
-                                        "Contains edible vegetable fat"
-                                    ],
-                          "ingredients":  [
-                                              "Wheat flour",
-                                              "Sugar",
-                                              "Edible vegetable oil",
-                                              "Cashew or flavour ingredients",
-                                              "Leavening agents",
-                                              "Salt"
-                                          ],
-                          "nutrition":  {
-                                            "Calories":  "---",
-                                            "Sugar":  "---",
-                                            "Protein":  "---",
-                                            "Fiber":  "---"
-                                        }
-                      },
-    "8901058001504":  {
-                          "barcode":  "8901058001504",
-                          "name":  "Maggi 2-Minute Masala Noodles",
-                          "brand":  "Nestle",
-                          "category":  "Instant noodles",
-                          "quantity":  "70 g",
-                          "expiry":  "Use the printed best-before date",
-                          "suitability":  [
-                                              "Check the package marking for vegetarian status",
-                                              "Contains wheat/gluten"
-                                          ],
-                          "allergens":  [
-                                            "Contains wheat/gluten",
-                                            "May contain milk, soy and mustard"
-                                        ],
-                          "benefits":  [
-                                           "Quick to prepare",
-                                           "Contains multiple flavouring ingredients"
-                                       ],
-                          "risks":  [
-                                        "High sodium",
-                                        "Contains refined flour and palm oil"
-                                    ],
-                          "ingredients":  [
-                                              "Refined wheat flour",
-                                              "Palm oil",
-                                              "Salt",
-                                              "Spices",
-                                              "Onion",
-                                              "Garlic",
-                                              "Hydrolysed vegetable protein"
-                                          ],
-                          "nutrition":  {
-                                            "Calories":  "---",
-                                            "Sugar":  "---",
-                                            "Protein":  "---",
-                                            "Fiber":  "---"
-                                        }
-                      },
-    "8901058897825":  {
-                          "barcode":  "8901058897825",
-                          "name":  "Kellogg\u0027s Corn Flakes",
-                          "brand":  "Kellogg\u0027s",
-                          "category":  "Breakfast cereal",
-                          "quantity":  "475 g",
-                          "expiry":  "Use the printed best-before date",
-                          "suitability":  [
-                                              "Check the package for vegetarian marking",
-                                              "Contains gluten"
-                                          ],
-                          "allergens":  [
-                                            "Contains wheat/gluten",
-                                            "May contain milk"
-                                        ],
-                          "benefits":  [
-                                           "Fortified with vitamins and minerals"
-                                       ],
-                          "risks":  [
-                                        "Contains added sugar",
-                                        "Not suitable for wheat/gluten sensitivity"
-                                    ],
-                          "ingredients":  [
-                                              "Milled corn",
-                                              "Sugar",
-                                              "Malt extract",
-                                              "Salt",
-                                              "Vitamins and minerals"
-                                          ],
-                          "nutrition":  {
-                                            "Calories":  "357 kcal",
-                                            "Sugar":  "8 g",
-                                            "Protein":  "7 g",
-                                            "Fiber":  "3 g"
-                                        }
-                      },
-    "8901491101726":  {
-                          "barcode":  "8901491101726",
-                          "name":  "Parle-G Original Glucose Biscuits",
-                          "brand":  "Parle",
-                          "category":  "Packaged biscuits",
-                          "quantity":  "800 g",
-                          "expiry":  "Use the printed best-before date",
-                          "suitability":  [
-                                              "Suitable for vegetarians if package marking confirms",
-                                              "Contains wheat"
-                                          ],
-                          "allergens":  [
-                                            "Contains wheat/gluten",
-                                            "May contain milk and soy"
-                                        ],
-                          "benefits":  [
-                                           "Convenient carbohydrate source"
-                                       ],
-                          "risks":  [
-                                        "Contains refined carbohydrate and added sugar",
-                                        "Not suitable for wheat/gluten sensitivity"
-                                    ],
-                          "ingredients":  [
-                                              "Wheat flour",
-                                              "Sugar",
-                                              "Palm oil",
-                                              "Invert syrup",
-                                              "Leavening agents",
-                                              "Salt",
-                                              "Milk solids"
-                                          ],
-                          "nutrition":  {
-                                            "Calories":  "450 kcal",
-                                            "Sugar":  "24 g",
-                                            "Protein":  "7 g",
-                                            "Fiber":  "2 g"
-                                        }
-                      },
-    "8906009070017":  {
-                          "barcode":  "8906009070017",
-                          "name":  "Aashirvaad Atta",
-                          "brand":  "Aashirvaad",
-                          "category":  "Wheat flour",
-                          "quantity":  "5 kg",
-                          "expiry":  "Use the printed best-before date",
-                          "suitability":  [
-                                              "Suitable for many vegetarian diets",
-                                              "Contains gluten"
-                                          ],
-                          "allergens":  [
-                                            "Contains wheat/gluten"
-                                        ],
-                          "benefits":  [
-                                           "Source of wheat flour",
-                                           "Used for flatbread and baking"
-                                       ],
-                          "risks":  [
-                                        "Not suitable for coeliac disease or wheat allergy"
-                                    ],
-                          "ingredients":  [
-                                              "Whole wheat flour"
-                                          ],
-                          "nutrition":  {
-                                            "Calories":  "---",
-                                            "Sugar":  "---",
-                                            "Protein":  "---",
-                                            "Fiber":  "---"
-                                        }
-                      }
-};
+let products = {};
 
 let localCatalog = readStoredCatalog();
 let cameraStream = null;
@@ -233,6 +13,7 @@ let cameraDetector = null;
 let scanTimer = null;
 let cameraActive = false;
 let selectedCode = null;
+let catalogReady = false;
 
 function readJson(key, fallback) {
   try {
@@ -246,6 +27,19 @@ function readJson(key, fallback) {
 function readStoredCatalog() {
   const saved = readJson(storageKeys.catalog, {});
   return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+}
+
+async function loadBundledCatalog() {
+  const status = $('#catalogLoadStatus');
+  try {
+    const response = await fetch('./catalog.json', { cache: 'force-cache' });
+    if (!response.ok) throw new Error('Catalog request failed');
+    products = normalizeImportedCatalog(await response.json());
+    catalogReady = true;
+    status.textContent = `${Object.keys(products).length.toLocaleString()} products in the public catalog`;
+  } catch {
+    status.textContent = 'The public catalog could not be loaded. Refresh this page to try again.';
+  }
 }
 
 function readHistory() {
@@ -359,7 +153,7 @@ function renderProduct(code, product) {
   $('#resultEmpty').hidden = true;
   $('#productResult').hidden = false;
   $('#recordCard').hidden = !unknown;
-  $('#resultTag').textContent = unknown ? 'NOT VERIFIED' : 'LOCAL RECORD';
+  $('#resultTag').textContent = unknown ? 'NOT VERIFIED' : (displayed.source ? 'PUBLIC RECORD' : 'LOCAL RECORD');
   $('#productCategory').textContent = String(displayed.category || 'Product').toUpperCase();
   $('#productName').textContent = displayed.name || 'Unnamed product';
   const details = [displayed.brand, displayed.quantity, code].filter(Boolean);
@@ -377,9 +171,16 @@ function renderProduct(code, product) {
     ...(displayed.risks || []).map((item) => `Risk: ${item}`),
     ...(displayed.notes || []),
   ];
+  if (displayed.source) notes.push(`Data source: ${displayed.source}.`);
+  if (displayed.sourceStatus) notes.push(`Source record status: ${displayed.sourceStatus.replaceAll('_', ' ')}.`);
+  if (displayed.labels?.length) notes.push(...displayed.labels.map((item) => `Source label: ${item}`));
+  if (displayed.dataWarnings) notes.push(`Source quality checks reported ${displayed.dataWarnings} warning(s).`);
+  if (displayed.nutriscore) notes.push(`Nutri-Score: ${String(displayed.nutriscore).toUpperCase()}.`);
+  if (displayed.novaGroup) notes.push(`NOVA group: ${displayed.novaGroup}.`);
   appendList($('#notesList'), notes, 'No product notes saved.');
   renderIngredients(displayed.ingredients);
   renderNutrition(displayed.nutrition);
+  $('#nutritionHeading').textContent = `Nutrition (${displayed.nutritionBasis || 'as reported'})`;
   $('#expiryText').textContent = displayed.expiry || 'Check the printed date';
 
   if (unknown) {
@@ -398,6 +199,11 @@ function lookUpCode(rawCode) {
     error.hidden = false;
     $('#barcodeInput').setAttribute('aria-invalid', 'true');
     $('#barcodeInput').focus();
+    return;
+  }
+  if (!catalogReady) {
+    error.textContent = 'The public catalog is still loading. Try again in a moment.';
+    error.hidden = false;
     return;
   }
   error.hidden = true;
@@ -528,7 +334,7 @@ function renderHistory() {
 }
 
 function saveCatalogFile() {
-  const records = Object.entries(localCatalog).map(([barcode, product]) => ({ barcode, ...product }));
+  const records = Object.entries({ ...products, ...localCatalog }).map(([barcode, product]) => ({ barcode, ...product }));
   const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -549,14 +355,21 @@ function normalizeImportedCatalog(value) {
     if (!/^\d{8,14}$/.test(code) || !record || typeof record !== 'object' || !String(record.name || '').trim()) return;
     result[code] = {
       name: String(record.name).trim(),
-      brand: String(record.brand || 'Local record').trim(),
-      category: String(record.category || 'Locally added record').trim(),
+      brand: String(record.brand || 'Brand not listed').trim(),
+      category: String(record.category || 'Category not listed').trim(),
       quantity: String(record.quantity || ''),
       expiry: String(record.expiry || 'Check the printed package date'),
       allergens: Array.isArray(record.allergens) ? record.allergens.map(String) : [],
       suitability: Array.isArray(record.suitability) ? record.suitability.map(String) : [],
       benefits: Array.isArray(record.benefits) ? record.benefits.map(String) : [],
       risks: Array.isArray(record.risks) ? record.risks.map(String) : [],
+      labels: Array.isArray(record.labels) ? record.labels.map(String) : [],
+      source: String(record.source || ''),
+      dataWarnings: Number(record.dataWarnings || 0),
+      sourceStatus: String(record.sourceStatus || ''),
+      nutritionBasis: String(record.nutritionBasis || 'per 100 g'),
+      nutriscore: String(record.nutriscore || ''),
+      novaGroup: String(record.novaGroup || ''),
       notes: Array.isArray(record.notes) ? record.notes.map(String) : [],
       ingredients: Array.isArray(record.ingredients) ? record.ingredients.map(String) : [],
       nutrition: record.nutrition && typeof record.nutrition === 'object' ? record.nutrition : {},
@@ -673,4 +486,6 @@ $('#catalogFile').addEventListener('change', async (event) => {
 
 window.addEventListener('pagehide', () => stopCamera());
 updateHistoryCount();
+loadBundledCatalog();
+
 
