@@ -183,8 +183,10 @@ function formatPrice(price, currency) {
 function displayPrices(code, reports, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '') {
   const value = $('#productPrice');
   const meta = $('#productPriceMeta');
+  const searchLink = $('#priceSearchLink');
   const validReports = Array.isArray(reports) ? reports.filter((item) => item.price !== null && item.price !== undefined && Number.isFinite(Number(item.price))) : [];
   if (validReports.length) {
+    searchLink.hidden = true;
     const report = validReports[0];
     const location = [report.location?.osm_name || report.location?.osm_display_name, report.location?.osm_address_city, report.location?.osm_address_country].filter(Boolean).join(', ');
     value.textContent = `${formatPrice(report.price, report.currency)}${report.price_is_discounted ? ' (sale)' : ''}`;
@@ -192,6 +194,7 @@ function displayPrices(code, reports, fallbackPrice = '', fallbackMeta = '', fal
     return;
   }
   if (fallbackPrice && String(fallbackPrice).trim()) {
+    searchLink.hidden = true;
     const amount = Number(fallbackPrice);
     value.textContent = fallbackCurrency && Number.isFinite(amount) ? formatPrice(amount, fallbackCurrency) : String(fallbackPrice).trim();
     meta.textContent = fallbackMeta || 'Price saved in this product record';
@@ -199,9 +202,11 @@ function displayPrices(code, reports, fallbackPrice = '', fallbackMeta = '', fal
   }
   value.textContent = 'No price reported';
   meta.textContent = 'Open Prices has no report for this barcode yet.';
+  searchLink.hidden = false;
 }
 
 async function loadPrices(code, fallbackPrice = '', fallbackMeta = '', fallbackCurrency = '') {
+  $('#priceSearchLink').hidden = true;
   const cached = priceCache[code];
   if (cached && Date.now() - cached.savedAt < priceCacheAge) {
     displayPrices(code, cached.items, fallbackPrice, fallbackMeta, fallbackCurrency);
@@ -229,6 +234,7 @@ async function loadPrices(code, fallbackPrice = '', fallbackMeta = '', fallbackC
       const amount = Number(fallbackPrice);
       $('#productPrice').textContent = fallbackPrice ? (fallbackCurrency && Number.isFinite(amount) ? formatPrice(amount, fallbackCurrency) : String(fallbackPrice)) : 'Price data unavailable';
       $('#productPriceMeta').textContent = fallbackPrice ? (fallbackMeta || 'Price saved in this product record') : 'Could not reach Open Prices. Try again later.';
+      $('#priceSearchLink').hidden = Boolean(fallbackPrice);
     }
   }
 }
@@ -309,6 +315,8 @@ function renderProduct(code, product) {
   const details = [displayed.brand, displayed.quantity, code].filter(Boolean);
   $('#productMeta').textContent = details.join(' · ');
   const savedPriceMeta = [displayed.priceLocation, displayed.priceDate ? `reported ${displayed.priceDate}` : '', displayed.priceSource].filter(Boolean).join(' · ');
+  const priceSearchTerms = [displayed.name, displayed.brand, displayed.quantity, code, 'price'].filter(Boolean).join(' ');
+  $('#priceSearchLink').href = `https://www.google.com/search?q=${encodeURIComponent(priceSearchTerms)}`;
   loadPrices(code, displayed.price || '', savedPriceMeta, displayed.priceCurrency || '');
 
   appendList($('#allergenList'), displayed.allergens, 'No allergen entry is available.');
