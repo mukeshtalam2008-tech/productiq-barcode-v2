@@ -1,8 +1,9 @@
-﻿const $ = (selector) => document.querySelector(selector);
+const $ = (selector) => document.querySelector(selector);
 
 const storageKeys = {
   catalog: 'productiq.local.catalog.v1',
   history: 'productiq.local.history.v1',
+  ingredients: 'productiq.local.ingredients.v1',
 };
 
 let products = {};
@@ -14,6 +15,7 @@ let scanTimer = null;
 let cameraActive = false;
 let selectedCode = null;
 let catalogReady = false;
+let ingredientCache = readJson(storageKeys.ingredients, {});
 
 function readJson(key, fallback) {
   try {
@@ -36,7 +38,7 @@ async function loadBundledCatalog() {
     if (!response.ok) throw new Error('Catalog request failed');
     products = normalizeImportedCatalog(await response.json());
     catalogReady = true;
-    status.textContent = `${Object.keys(products).length.toLocaleString()} products in the public catalog`;
+    status.textContent = `${Object.keys(products).length.toLocaleString()} products ready · search by name, brand, or barcode`;
   } catch {
     status.textContent = 'The public catalog could not be loaded. Refresh this page to try again.';
   }
@@ -100,11 +102,11 @@ function renderNutrition(nutrition) {
   const grid = $('#nutritionGrid');
   grid.replaceChildren();
   const entries = nutrition && typeof nutrition === 'object' ? Object.entries(nutrition) : [];
-  (entries.length ? entries : [['Not available', 'â€”']]).forEach(([label, value]) => {
+  (entries.length ? entries : [['Not available', '—']]).forEach(([label, value]) => {
     const cell = document.createElement('div');
     cell.className = 'nutrition-cell';
     const strong = document.createElement('strong');
-    strong.textContent = String(value ?? 'â€”');
+    strong.textContent = String(value ?? '—');
     const caption = document.createElement('span');
     caption.textContent = String(label);
     cell.append(strong, caption);
@@ -121,6 +123,85 @@ function renderIngredients(ingredients) {
     item.textContent = String(ingredient);
     list.append(item);
   });
+}
+
+function setIngredientView(items, message) {
+  appendList($('#ingredientList'), items, '');
+  if (!items?.length) $('#ingredientList').replaceChildren();
+  $('#ingredientStatus').textContent = message;
+}
+
+function saveIngredientCache() {
+  try { localStorage.setItem(storageKeys.ingredients, JSON.stringify(ingredientCache)); } catch { /* Ingredient lookup remains available for this page. */ }
+}
+
+async function loadIngredients(code) {
+  const cached = ingredientCache[code];
+  if (cached) {
+    setIngredientView(cached.items || [], cached.items?.length ? `Ingredient details from ${cached.source}.` : 'No ingredient list has been provided for this product.');
+    return;
+  }
+  setIngredientView([], 'Checking the product data source for ingredients…');
+  try {
+    const url = new URL(`https://world.openfoodfacts.org/api/v3/product/${encodeURIComponent(code)}`);
+    url.searchParams.set('fields', 'code,product_name,ingredients_text,ingredients_text_en,ingredients,allergens');
+    url.searchParams.set('app_name', 'ProductIQ');
+    url.searchParams.set('app_version', '1.0');
+    url.searchParams.set('app_platform', 'web');
+    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Ingredient source unavailable');
+    const data = await response.json();
+    const record = data?.product;
+    const text = String(record?.ingredients_text_en || record?.ingredients_text || '').trim();
+    const structured = Array.isArray(record?.ingredients) ? record.ingredients.map((item) => String(item?.text || '').trim()).filter(Boolean) : [];
+    const items = structured.length ? structured : (text ? [text] : []);
+    ingredientCache[code] = { items, source: 'Open Food Facts', savedAt: Date.now() };
+    saveIngredientCache();
+    if (selectedCode === code) setIngredientView(items, items.length ? 'Ingredient details from Open Food Facts. Check the package for the current list.' : 'No ingredient list has been provided for this product.');
+  } catch {
+    if (selectedCode === code) setIngredientView([], 'Ingredient details could not be loaded. Select Ingredients again to retry.');
+  }
+}
+
+function findProducts(query) {
+  const term = query.trim().toLocaleLowerCase();
+  const results = $('#productSearchResults');
+  results.replaceChildren();
+  if (!term || !catalogReady) {
+    results.hidden = true;
+    $('#productSearch').setAttribute('aria-expanded', 'false');
+    return;
+  }
+  const matches = Object.entries(products).filter(([code, product]) =>
+    `${product.name} ${product.brand} ${code}`.toLocaleLowerCase().includes(term)).slice(0, 7);
+  matches.forEach(([code, product]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'search-result';
+    button.role = 'option';
+    button.dataset.code = code;
+    const copy = document.createElement('span');
+    copy.className = 'search-result-copy';
+    const name = document.createElement('strong');
+    name.textContent = product.name;
+    const meta = document.createElement('small');
+    meta.textContent = [product.brand, code].filter(Boolean).join(' · ');
+    copy.append(name, meta);
+    const arrow = document.createElement('span');
+    arrow.className = 'search-result-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    button.append(copy, arrow);
+    results.append(button);
+  });
+  if (!matches.length) {
+    const empty = document.createElement('p');
+    empty.className = 'search-no-results';
+    empty.textContent = 'No matching products. Try another name or brand.';
+    results.append(empty);
+  }
+  results.hidden = false;
+  $('#productSearch').setAttribute('aria-expanded', 'true');
 }
 
 function showPanel(panelId) {
@@ -157,7 +238,7 @@ function renderProduct(code, product) {
   $('#productCategory').textContent = String(displayed.category || 'Product').toUpperCase();
   $('#productName').textContent = displayed.name || 'Unnamed product';
   const details = [displayed.brand, displayed.quantity, code].filter(Boolean);
-  $('#productMeta').textContent = details.join(' Â· ');
+  $('#productMeta').textContent = details.join(' · ');
   $('#safetyNote').classList.toggle('safety-note-warning', unknown);
   $('#safetyNote').querySelector('strong').textContent = unknown ? 'No verified product information' : 'Check the package label';
   $('#safetyNote').querySelector('small').textContent = unknown
@@ -179,6 +260,12 @@ function renderProduct(code, product) {
   if (displayed.novaGroup) notes.push(`NOVA group: ${displayed.novaGroup}.`);
   appendList($('#notesList'), notes, 'No product notes saved.');
   renderIngredients(displayed.ingredients);
+  if (!displayed.ingredients?.length && !unknown) {
+    const cached = ingredientCache[code];
+    setIngredientView(cached?.items || [], cached ? (cached.items?.length ? `Ingredient details from ${cached.source}.` : 'No ingredient list has been provided for this product.') : 'Open this tab to check for ingredient details.');
+  } else {
+    setIngredientView(displayed.ingredients || [], displayed.ingredients?.length ? 'Ingredients saved in this product record.' : 'No ingredient list is available for this product.');
+  }
   renderNutrition(displayed.nutrition);
   $('#nutritionHeading').textContent = `Nutrition (${displayed.nutritionBasis || 'as reported'})`;
   $('#expiryText').textContent = displayed.expiry || 'Check the printed date';
@@ -325,7 +412,7 @@ function renderHistory() {
     const arrow = document.createElement('span');
     arrow.className = 'history-arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = 'â†—';
+    arrow.textContent = '↗';
     button.append(copy, time, arrow);
     const row = document.createElement('li');
     row.append(button);
@@ -399,7 +486,7 @@ $('#photoInput').addEventListener('change', async (event) => {
     return;
   }
   try {
-    setCameraMessage('Reading barcode photoâ€¦');
+    setCameraMessage('Reading barcode photo…');
     const bitmap = await createImageBitmap(file);
     const results = await detector.detect(bitmap);
     bitmap.close?.();
@@ -415,7 +502,10 @@ $('#photoInput').addEventListener('change', async (event) => {
 document.querySelectorAll('[data-code]').forEach((button) => button.addEventListener('click', () => lookUpCode(button.dataset.code)));
 
 document.querySelectorAll('.product-tab').forEach((tab, index, tabs) => {
-  tab.addEventListener('click', () => showPanel(tab.dataset.panel));
+  tab.addEventListener('click', () => {
+    showPanel(tab.dataset.panel);
+    if (tab.dataset.panel === 'panelIngredients' && selectedCode && !(localCatalog[selectedCode] || products[selectedCode])?.ingredients?.length && !ingredientCache[selectedCode]) loadIngredients(selectedCode);
+  });
   tab.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
@@ -423,6 +513,21 @@ document.querySelectorAll('.product-tab').forEach((tab, index, tabs) => {
     tabs[nextIndex].focus();
     showPanel(tabs[nextIndex].dataset.panel);
   });
+});
+
+$('#productSearch').addEventListener('input', (event) => findProducts(event.target.value));
+$('#productSearchResults').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-code]');
+  if (!button) return;
+  $('#productSearch').value = '';
+  findProducts('');
+  lookUpCode(button.dataset.code);
+});
+$('#productSearch').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') findProducts('');
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.search-wrap')) findProducts('');
 });
 
 $('#clearResultButton').addEventListener('click', () => {

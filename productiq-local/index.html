@@ -1,13 +1,13 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f5f7f2" />
   <meta name="description" content="Scan product barcodes and review information from your local catalog." />
-  <title>ProductIQ â€” product scanner</title>
+  <title>ProductIQ — product scanner</title>
   <link rel="stylesheet" href="styles.css" />
-  <script src="app.js?v=20261225-22081b" defer></script>
+  <script src="app.js?v=20261225-search-ingredients" defer></script>
 </head>
 <body>
   <div class="page-shell">
@@ -19,7 +19,7 @@
       <div class="top-actions">
         <span class="privacy-chip"><span class="privacy-dot" aria-hidden="true"></span>Stored on this device</span>
         <button class="history-trigger" id="historyButton" type="button" aria-haspopup="dialog" aria-controls="historyDialog">
-          <span class="history-icon" aria-hidden="true">â†º</span><span>Recent scans</span><span class="history-count" id="historyCount">0</span>
+          <span class="history-icon" aria-hidden="true">↻</span><span>Recent scans</span><span class="history-count" id="historyCount">0</span>
         </button>
       </div>
     </header>
@@ -27,8 +27,8 @@
     <main id="top">
       <section class="hero" aria-labelledby="pageTitle">
         <div>
-          <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">âœ³</span> PRODUCT SCANNER</p>
-          <h1 id="pageTitle">Know what<br /><em>youâ€™re picking.</em></h1>
+          <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> PRODUCT SCANNER</p>
+          <h1 id="pageTitle">Know what<br /><em>you’re picking.</em></h1>
           <p class="hero-copy">Scan a barcode to see product details from the shared catalog. Check the package label for final ingredient and allergen information.</p>
         </div>
         <div class="hero-side-note"><span class="note-number">01</span><span>Scan a product<br />or try a demo</span></div>
@@ -53,20 +53,26 @@
           </div>
 
           <div class="scan-actions">
-            <button class="button button-primary" id="scanButton" type="button"><span class="button-icon" aria-hidden="true">âŒ—</span><span>Start camera</span></button>
-            <button class="button button-secondary" id="uploadButton" type="button"><span class="button-icon" aria-hidden="true">â†¥</span><span>Upload a photo</span></button>
+            <button class="button button-primary" id="scanButton" type="button"><span class="button-icon" aria-hidden="true">⌷</span><span>Start camera</span></button>
+            <button class="button button-secondary" id="uploadButton" type="button"><span class="button-icon" aria-hidden="true">⇧</span><span>Upload a photo</span></button>
             <input id="photoInput" type="file" accept="image/*" hidden />
           </div>
 
           <div class="manual-entry">
+            <label for="productSearch">Find a product by name or brand</label>
+            <div class="search-wrap">
+              <input id="productSearch" type="search" autocomplete="off" placeholder="Search 22,000+ products" aria-controls="productSearchResults" aria-expanded="false" />
+              <div class="search-results" id="productSearchResults" role="listbox" aria-label="Product search results" hidden></div>
+            </div>
+            <p class="field-help" id="productSearchHelp">Search the full public catalog, then open a product to view its barcode and details.</p>
             <div class="divider-label"><span></span><small>OR TYPE IT IN</small><span></span></div>
             <form id="manualForm" novalidate>
               <label for="barcodeInput">Barcode number</label>
               <div class="input-row">
                 <input id="barcodeInput" name="barcode" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Enter 8 to 14 digits" aria-describedby="barcodeHelp barcodeError" />
-                <button class="button button-dark" type="submit">Look up <span aria-hidden="true">â†—</span></button>
+                <button class="button button-dark" type="submit">Look up <span aria-hidden="true">↗</span></button>
               </div>
-              <p class="field-help" id="barcodeHelp">Numbers stay in your browserâ€™s local catalog.</p>
+              <p class="field-help" id="barcodeHelp">Numbers stay in your browser’s local catalog.</p>
               <p class="field-error" id="barcodeError" role="alert" hidden></p>
             </form>
           </div>
@@ -74,12 +80,12 @@
           <div class="demo-codes">
             <p>TRY A DEMO</p>
             <p class="catalog-load-status" id="catalogLoadStatus" role="status" aria-live="polite">Loading public catalog...</p>
-            <button type="button" class="demo-chip" data-code="8901058897825"><span class="demo-glyph" aria-hidden="true">âœ³</span><span><strong>Corn Flakes</strong><small>8901058897825</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
-            <button type="button" class="demo-chip" data-code="8901491101726"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">âœ³</span><span><strong>Parle-G biscuits</strong><small>8901491101726</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
-            <button type="button" class="demo-chip" data-code="8901058001504"><span class="demo-glyph" aria-hidden="true">âœ³</span><span><strong>Maggi noodles</strong><small>8901058001504</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
-            <button type="button" class="demo-chip" data-code="8904063201678"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">âœ³</span><span><strong>Lay's Magic Masala</strong><small>8904063201678</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
-            <button type="button" class="demo-chip" data-code="8906009070017"><span class="demo-glyph" aria-hidden="true">âœ³</span><span><strong>Aashirvaad Atta</strong><small>8906009070017</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
-            <button type="button" class="demo-chip" data-code="8901725111806"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">âœ³</span><span><strong>Britannia Good Day</strong><small>8901725111806</small></span><span class="demo-arrow" aria-hidden="true">â†—</span></button>
+            <button type="button" class="demo-chip" data-code="8901058897825"><span class="demo-glyph" aria-hidden="true">✳</span><span><strong>Corn Flakes</strong><small>8901058897825</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
+            <button type="button" class="demo-chip" data-code="8901491101726"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">✳</span><span><strong>Parle-G biscuits</strong><small>8901491101726</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
+            <button type="button" class="demo-chip" data-code="8901058001504"><span class="demo-glyph" aria-hidden="true">✳</span><span><strong>Maggi noodles</strong><small>8901058001504</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
+            <button type="button" class="demo-chip" data-code="8904063201678"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">✳</span><span><strong>Lay's Magic Masala</strong><small>8904063201678</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
+            <button type="button" class="demo-chip" data-code="8906009070017"><span class="demo-glyph" aria-hidden="true">✳</span><span><strong>Aashirvaad Atta</strong><small>8906009070017</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
+            <button type="button" class="demo-chip" data-code="8901725111806"><span class="demo-glyph demo-glyph-peach" aria-hidden="true">✳</span><span><strong>Britannia Good Day</strong><small>8901725111806</small></span><span class="demo-arrow" aria-hidden="true">↗</span></button>
           </div>
         </section>
 
@@ -90,14 +96,14 @@
               <p class="eyebrow eyebrow-small">YOUR PRODUCT, AT A GLANCE</p>
               <h2 id="resultTitle">Your scan<br />will show up here.</h2>
               <p>Product information appears when a barcode matches a record in the local catalog.</p>
-              <div class="empty-note"><span aria-hidden="true">â†³</span> Product details come from the shared catalog and may be incomplete.</div>
+              <div class="empty-note"><span aria-hidden="true">↳</span> Product details come from the shared catalog and may be incomplete.</div>
             </div>
 
             <div class="product-result" id="productResult" hidden>
-              <div class="product-kicker"><span class="result-tag" id="resultTag">LOCAL RECORD</span><button class="result-close" id="clearResultButton" type="button" aria-label="Clear product details">Ã—</button></div>
+              <div class="product-kicker"><span class="result-tag" id="resultTag">LOCAL RECORD</span><button class="result-close" id="clearResultButton" type="button" aria-label="Clear product details">×</button></div>
               <p class="eyebrow eyebrow-small" id="productCategory">PRODUCT CATEGORY</p>
               <h2 id="productName">Product name</h2>
-              <p class="product-meta" id="productMeta">Brand Â· Barcode</p>
+              <p class="product-meta" id="productMeta">Brand · Barcode</p>
               <div class="safety-note" id="safetyNote"><span class="safety-icon" aria-hidden="true">!</span><span><strong>Check the package label</strong><small>Use printed packaging for allergy and expiry decisions.</small></span></div>
 
               <div class="product-tabs" role="tablist" aria-label="Product information">
@@ -110,11 +116,11 @@
                 <h3 class="subsection-heading">Notes</h3><ul class="detail-list detail-list-soft" id="notesList"></ul>
               </div>
               <div class="tab-panel" id="panelIngredients" role="tabpanel" aria-labelledby="tabIngredients" hidden>
-                <h3>Ingredients</h3><ol class="ingredient-list" id="ingredientList"></ol>
+                <h3>Ingredients</h3><p class="ingredients-status" id="ingredientStatus" role="status" aria-live="polite"></p><ol class="ingredient-list" id="ingredientList"></ol><p class="ingredients-source">Ingredient data can be incomplete. Check the product package before use.</p>
               </div>
               <div class="tab-panel" id="panelNutrition" role="tabpanel" aria-labelledby="tabNutrition" hidden>
                 <h3 id="nutritionHeading">Nutrition (as reported)</h3><div class="nutrition-grid" id="nutritionGrid"></div>
-                <div class="expiry-card"><span class="expiry-icon" aria-hidden="true">â—·</span><span><small>EXPIRY</small><strong id="expiryText">Check the printed date</strong></span></div>
+                <div class="expiry-card"><span class="expiry-icon" aria-hidden="true">◷</span><span><small>EXPIRY</small><strong id="expiryText">Check the printed date</strong></span></div>
               </div>
             </div>
           </section>
@@ -133,8 +139,8 @@
           </section>
 
           <section class="catalog-card">
-            <div class="catalog-copy"><span class="catalog-icon" aria-hidden="true">âŒ˜</span><div><h2>Your catalog</h2><p>Manage records stored in this browser.</p></div></div>
-            <div class="catalog-actions"><button id="exportButton" type="button">Export JSON <span aria-hidden="true">â†—</span></button><button id="importButton" type="button">Import JSON <span aria-hidden="true">â†™</span></button><input id="catalogFile" type="file" accept="application/json,.json" hidden /></div>
+            <div class="catalog-copy"><span class="catalog-icon" aria-hidden="true">⌘</span><div><h2>Your catalog</h2><p>Manage records stored in this browser.</p></div></div>
+            <div class="catalog-actions"><button id="exportButton" type="button">Export JSON <span aria-hidden="true">↗</span></button><button id="importButton" type="button">Import JSON <span aria-hidden="true">↙</span></button><input id="catalogFile" type="file" accept="application/json,.json" hidden /></div>
             <p class="catalog-status" id="catalogStatus" role="status" aria-live="polite"></p>
           </section>
         </aside>
@@ -145,7 +151,7 @@
   </div>
 
   <dialog class="history-dialog" id="historyDialog" aria-labelledby="historyDialogTitle">
-    <div class="dialog-heading"><div><p class="eyebrow eyebrow-small">ON THIS DEVICE</p><h2 id="historyDialogTitle">Recent scans</h2></div><button class="result-close dialog-close" id="historyCloseButton" type="button" aria-label="Close recent scans">Ã—</button></div>
+    <div class="dialog-heading"><div><p class="eyebrow eyebrow-small">ON THIS DEVICE</p><h2 id="historyDialogTitle">Recent scans</h2></div><button class="result-close dialog-close" id="historyCloseButton" type="button" aria-label="Close recent scans">×</button></div>
     <p class="history-empty" id="historyEmpty">Your recent scans will appear here.</p>
     <ul class="history-list" id="historyList"></ul>
   </dialog>
